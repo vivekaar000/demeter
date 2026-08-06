@@ -1170,15 +1170,14 @@ h3 {
   filter: invert(1);
 }
 
-/* The map gets a deep charcoal canvas in dark mode. A restrained dark basemap
-   keeps streets and labels discoverable without turning the map into a bright
-   panel beside the rest of the dark interface. */
+/* Dark mode applies a modest neutral wash to the original map tiles. This keeps
+   real streets, labels, and water readable while removing the white-map glare. */
 :root[data-theme="dark"] .map-page {
   --map-ink: var(--ink);
   --map-muted: var(--ink-soft);
   --map-rule: oklch(43% 0.018 78);
   --map-sidebar: oklch(12% 0.012 78);
-  --map-canvas: oklch(13% 0.012 78);
+  --map-canvas: oklch(28% 0.012 78);
   --map-soft: oklch(17% 0.014 78);
   --map-accent: var(--sun);
   --map-accent-soft: color-mix(in oklab, var(--sun) 17%, var(--map-sidebar));
@@ -1203,7 +1202,7 @@ h3 {
 }
 
 :root[data-theme="dark"] .leaflet-tile-pane {
-  filter: grayscale(1) brightness(0.2) contrast(1.18) saturate(0.7);
+  filter: grayscale(0.46) sepia(0.05) saturate(0.72) brightness(0.76) contrast(0.96);
 }
 
 :root[data-theme="dark"] .leaflet-overlay-pane path {

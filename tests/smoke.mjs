@@ -42,6 +42,6 @@ assert.ok(!("model" in apiPayload) && !("batchId" in apiPayload) && !("evidence"
 const securityHeaders = await request("/");
 assert.equal(securityHeaders.response.headers.get("x-content-type-options"), "nosniff");
 assert.equal(securityHeaders.response.headers.get("x-frame-options"), "DENY");
-assert.match(securityHeaders.response.headers.get("strict-transport-security") || "", /max-age=31536000/);
+assert.match(securityHeaders.response.headers.get("strict-transport-security") || "", /max-age=63072000/);
 
 console.log(`Smoke checks passed for ${baseUrl}`);

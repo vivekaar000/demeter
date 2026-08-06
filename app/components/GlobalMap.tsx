@@ -83,7 +83,7 @@ const DARK_SCORE_COLORS: Record<keyof typeof PUBLIC_SCORE_COLORS, string> = {
 };
 
 function readDocumentTheme(): Theme {
-  if (typeof document === "undefined") return "dark";
+  if (typeof document === "undefined") return "light";
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
@@ -131,7 +131,7 @@ export function GlobalMap({ initialSnapshot, tileUrlLight, tileUrlDark, attribut
   const [markersReady, setMarkersReady] = useState(false);
   const [mapMode, setMapMode] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("light");
   const deferredQuery = useDeferredValue(state.query);
 
   useEffect(() => {

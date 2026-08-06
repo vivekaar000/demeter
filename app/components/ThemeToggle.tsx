@@ -7,7 +7,7 @@ type Theme = "light" | "dark";
 const THEME_STORAGE_KEY = "demeter-theme";
 
 function readTheme(): Theme {
-  if (typeof document === "undefined") return "dark";
+  if (typeof document === "undefined") return "light";
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
@@ -30,7 +30,7 @@ function applyTheme(theme: Theme) {
 }
 
 export function ThemeToggle() {
-  const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "dark");
+  const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "light");
   const nextTheme = theme === "dark" ? "light" : "dark";
   const nextThemeLabel = nextTheme === "light" ? "light mode" : "dark mode";
 

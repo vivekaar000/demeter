@@ -5,13 +5,13 @@ import "./globals.css";
 const themeBootstrapScript = `(() => {
   try {
     const storedTheme = window.localStorage.getItem("demeter-theme");
-    const theme = storedTheme === "light" ? "light" : "dark";
+    const theme = storedTheme === "dark" ? "dark" : "light";
     const root = document.documentElement;
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
   } catch {
-    document.documentElement.dataset.theme = "dark";
-    document.documentElement.style.colorScheme = "dark";
+    document.documentElement.dataset.theme = "light";
+    document.documentElement.style.colorScheme = "light";
   }
 })();`;
 
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" data-theme="light" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>

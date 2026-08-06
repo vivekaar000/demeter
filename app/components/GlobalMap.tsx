@@ -366,7 +366,7 @@ export function GlobalMap({ initialSnapshot, tileUrlLight, tileUrlDark, attribut
         <div className="field-intro">
           <p className="field-kicker">Restaurant guide</p>
           <h1 id="map-title">{initialSnapshot.city.name}</h1>
-          <p>Explore {formattedCatalogCount} restaurants, each with a precomputed AI Demeter Score.</p>
+          <p>Explore {formattedCatalogCount} restaurants, each with a Demeter Score for audience fit.</p>
         </div>
 
         <div className="field-search" role="search">

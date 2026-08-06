@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | Demeter",
   },
   description:
-    "An AI-scored restaurant guide for finding places that fit repeat, everyday local life.",
+    "A restaurant guide for finding places that fit repeat, everyday local life, with a clear Demeter Score for audience fit.",
   applicationName: "Demeter",
   icons: {
     icon: "/assets/demeter-logo-v2.png",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Demeter",
-    description: "Explore AI-scored restaurants by name, cuisine, neighborhood, and location.",
+    description: "Explore restaurants by name, cuisine, neighborhood, and location, with a clear Demeter Score for audience fit.",
     type: "website",
     siteName: "Demeter",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Demeter restaurant guide" }],
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Demeter",
-    description: "Explore AI-scored restaurants by name, cuisine, neighborhood, and location.",
+    description: "Explore restaurants by name, cuisine, neighborhood, and location, with a clear Demeter Score for audience fit.",
     images: ["/og.png"],
   },
 };

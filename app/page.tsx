@@ -7,7 +7,7 @@ import { SiteFooter, SiteHeader } from "./components/SiteChrome";
 
 export const metadata: Metadata = {
   title: { absolute: "Demeter | Nashville restaurant guide" },
-  description: "Explore AI-scored Nashville restaurants by name, cuisine, neighborhood, and location.",
+  description: "Explore Nashville restaurants by name, cuisine, neighborhood, and location, with a clear Demeter Score for audience fit.",
   alternates: { canonical: "/" },
 };
 
@@ -19,13 +19,13 @@ export default function Home() {
         <HeroScene restaurantCount={releaseCoverage.applicationRestaurants} />
         <section className="manifesto section-pad">
         <Reveal className="manifesto-copy">
-          <p className="manifesto-kicker">AI-scored before you browse</p>
+          <p className="manifesto-kicker">A clearer guide before you browse</p>
           <h2>Every restaurant has a score.</h2>
           <p>Demeter estimates how strongly each restaurant fits repeat, everyday local life. The score helps you understand audience fit. It does not rate food quality.</p>
           <Link className="text-link" href="/city/nashville/map">Browse Nashville restaurants</Link>
         </Reveal>
-        <div className="factor-seal" aria-label={`${releaseCoverage.applicationRestaurants.toLocaleString("en-US")} AI-scored Nashville restaurants`}>
-          <span>AI-scored guide</span><strong>{releaseCoverage.applicationRestaurants.toLocaleString("en-US")}</strong><small>Nashville restaurants</small>
+        <div className="factor-seal" aria-label={`${releaseCoverage.applicationRestaurants.toLocaleString("en-US")} Nashville restaurants in the guide`}>
+          <span>Nashville guide</span><strong>{releaseCoverage.applicationRestaurants.toLocaleString("en-US")}</strong><small>Nashville restaurants</small>
         </div>
         </section>
         <section className="home-guide section-pad" aria-labelledby="home-guide-title">

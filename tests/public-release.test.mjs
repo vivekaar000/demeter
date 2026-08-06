@@ -45,6 +45,17 @@ test("public DTO allowlist excludes operator and provenance fields", async () =>
   assert.equal("generatorLabel" in detail, false);
 });
 
+test("public insight copy excludes publisher and processing vocabulary", async () => {
+  const snapshot = await getPublicCitySnapshot("nashville");
+  assert.ok(snapshot);
+  const forbidden = /pre[- ]?computed|cached|optimized|computed data|scanned|backend|internal|algorithmic|restaurant intelligence|tourist targeting|\bAI\b|\bIA\b|\bmodel\b|prompt|instruction|system message|user query|\bAPI\b|\bJSON\b|debug|trace|structured|catalog|signal|density|proximity|inflation|engineering|metric|indicator/i;
+  for (const restaurant of snapshot.restaurants) {
+    const insight = publicScoreInsight(restaurant);
+    const copy = [insight.summary, ...insight.goodSigns.flatMap(({ title, detail }) => [title, detail]), ...insight.watchOuts.flatMap(({ title, detail }) => [title, detail])].join(" ");
+    assert.doesNotMatch(copy, forbidden, `${restaurant.name} exposed publisher vocabulary`);
+  }
+});
+
 test("public website projections allow only safe navigable protocols", async () => {
   const snapshot = await getPublicCitySnapshot("nashville");
   assert.ok(snapshot);

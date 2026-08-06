@@ -59,24 +59,116 @@ export function scoreConfidenceLabel(value: number): PublicScoreInsight["confide
   return value >= 75 ? "High" : value >= 50 ? "Moderate" : "Limited";
 }
 
+/**
+ * Keep release-authored notes readable at the public boundary. The release
+ * keeps its publisher vocabulary for scoring and validation, while visitors
+ * see concise descriptions of the place and its neighborhood.
+ */
+function publicCopy(value: string): string {
+  return value
+    .replace(/high crowd density and attraction proximity signal strong tourist focus/gi, "Busy surroundings and nearby attractions point to a strong visitor focus")
+    .replace(/high crowd density and attraction proximity signals/gi, "Busy surroundings and nearby attractions")
+    .replace(/high crowd density and moderate attraction proximity/gi, "Busy surroundings and nearby attractions")
+    .replace(/high crowd density and long queues/gi, "Busy surroundings and long queues")
+    .replace(/high crowd density driven by/gi, "Busy surroundings shaped by")
+    .replace(/high crowd density suggests/gi, "Busy surroundings suggest")
+    .replace(/high crowd density noted in/gi, "Busy surroundings noted in")
+    .replace(/high crowd density signal for the area/gi, "Busy surroundings in the area")
+    .replace(/moderate crowd density signals?/gi, "Moderate crowd levels")
+    .replace(/elevated crowd density signals?/gi, "Busier surroundings")
+    .replace(/high crowd density signals?/gi, "Busy surroundings")
+    .replace(/significant crowd density indicates/gi, "Busy surroundings indicate")
+    .replace(/popular neighborhood spot may experience high density/gi, "Popular neighborhood spot may get busy")
+    .replace(/high visitor density context/gi, "Many visitors nearby")
+    .replace(/high visitor density downtown/gi, "Many visitors downtown")
+    .replace(/high crowd density/gi, "Busy surroundings")
+    .replace(/higher crowd density/gi, "Busier surroundings")
+    .replace(/elevated crowd density/gi, "Busier surroundings")
+    .replace(/moderate crowd density/gi, "Moderate crowd levels")
+    .replace(/low crowd density metric/gi, "Fewer nearby crowds")
+    .replace(/low crowd density/gi, "Fewer nearby crowds")
+    .replace(/zero crowd density/gi, "Few nearby crowds")
+    .replace(/crowd density/gi, "crowd levels")
+    .replace(/high density of surrounding (?:dining )?restaurants?/gi, "Many nearby restaurants")
+    .replace(/high density of nearby dining options/gi, "Many nearby dining options")
+    .replace(/density of surrounding dining options/gi, "many nearby dining options")
+    .replace(/high[- ]density visitor corridor/gi, "busy visitor corridor")
+    .replace(/high[- ]density urban corridor/gi, "busy urban corridor")
+    .replace(/high density/gi, "busy")
+    .replace(/no recorded attraction proximity/gi, "no recorded nearby attractions")
+    .replace(/zero attraction proximity/gi, "no nearby attractions")
+    .replace(/low attraction proximity footprint/gi, "few nearby attractions")
+    .replace(/low attraction proximity/gi, "few nearby attractions")
+    .replace(/slight attraction proximity indicator/gi, "some nearby attractions")
+    .replace(/high attraction proximity/gi, "many nearby attractions")
+    .replace(/attraction proximity signals?/gi, "nearby-attraction clues")
+    .replace(/attraction proximity footprint/gi, "nearby-attraction presence")
+    .replace(/attraction proximity indicator/gi, "nearby-attraction clue")
+    .replace(/attraction proximity/gi, "nearby attractions")
+    .replace(/proximity to/gi, "near")
+    .replace(/available catalog context/gi, "available restaurant and neighborhood details")
+    .replace(/available restaurant details/gi, "restaurant details we could confirm")
+    .replace(/available details/gi, "details we could confirm")
+    .replace(/parking instructions/gi, "parking guidance")
+    .replace(/structured community dining options/gi, "community dining options")
+    .replace(/structured details/gi, "clear details")
+    .replace(/generic menu engineering designed for broad corporate appeal/gi, "Generic menu design aimed at broad corporate appeal")
+    .replace(/menu engineering/gi, "menu design")
+    .replace(/price inflation signals?/gi, "higher-than-usual pricing")
+    .replace(/price inflation/gi, "higher pricing")
+    .replace(/delivery-only operational model note/gi, "Delivery-only setup")
+    .replace(/operational model/gi, "operating style")
+    .replace(/pickup model/gi, "pickup-focused setup")
+    .replace(/national franchise model/gi, "National franchise")
+    .replace(/business model/gi, "business")
+    .replace(/straightforward pricing model/gi, "Straightforward pricing")
+    .replace(/straightforward pickup model/gi, "Straightforward pickup setup")
+    .replace(/repeat loyalty metrics/gi, "signs of repeat visits")
+    .replace(/metrics?/gi, "measures")
+    .replace(/indicators?/gi, "clues")
+    .replace(/signals?/gi, "clues")
+    .replace(/price posture/gi, "pricing")
+    .replace(/pricing posture/gi, "pricing")
+    .replace(/operational transparency/gi, "public detail about how it operates")
+    .replace(/operational history/gi, "operating history")
+    .replace(/operational structure/gi, "business structure")
+    .replace(/operational focus/gi, "focus")
+    .replace(/\bfootprint\b/gi, "presence")
+    .replace(/\bpositioned near\b/gi, "located near")
+    .replace(/\bpositioned right\b/gi, "located right")
+    .replace(/\bpositioned as\b/gi, "presented as")
+    .replace(/\bpositioned for\b/gi, "suited to")
+    .replace(/\bpositioning\b/gi, "focus")
+    .replace(/\boriented\b/gi, "focused")
+    .replace(/\bcontext\b/gi, "setting")
+    .replace(/\bmodel\b/gi, "approach")
+    .replace(/\bstructured\b/gi, "clear")
+    .replace(/\bcatalog\b/gi, "directory")
+    .replace(/\bcategory\b/gi, "cuisine")
+    .replace(/\bpre[- ]?computed\b/gi, "published")
+    .replace(/\bAI\b/gi, "Demeter")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 export function publicScoreInsight(place: DemeterRestaurant): PublicScoreInsight {
   const value = scoreValue(place.localFactor);
   const band = demeterScoreBand(value);
   const heading = value >= 80
     ? "Strong neighborhood fit."
     : value >= 65
-      ? "Local-leaning signals."
+      ? "Local-leaning clues."
       : value >= 40
         ? "A mixed audience profile."
-        : "More visitor-oriented signals.";
+        : "More visitor-oriented clues.";
   return {
     value,
     band,
     confidence: scoreConfidenceLabel(place.scoreConfidence),
     heading,
-    summary: place.analysisSummary || `${place.name} has a Demeter Score based on the restaurant details currently available.`,
-    goodSigns: (place.analysisGoodSigns ?? []).map(({ title, detail }) => ({ title, detail })).slice(0, 2),
-    watchOuts: (place.analysisWatchOuts ?? []).map(({ title, detail }) => ({ title, detail })).slice(0, 2),
+    summary: publicCopy(place.analysisSummary || `${place.name} has a Demeter Score based on the restaurant details we could confirm.`),
+    goodSigns: (place.analysisGoodSigns ?? []).map(({ title, detail }) => ({ title: publicCopy(title), detail: publicCopy(detail) })).slice(0, 2),
+    watchOuts: (place.analysisWatchOuts ?? []).map(({ title, detail }) => ({ title: publicCopy(title), detail: publicCopy(detail) })).slice(0, 2),
   };
 }
 

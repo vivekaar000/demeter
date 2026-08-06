@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ citySlug:
   if (!city) notFound();
   return {
     title: `${city.name} restaurant guide`,
-    description: `Explore AI-scored restaurants across ${city.name} by name, cuisine, neighborhood, and location.`,
+    description: `Explore restaurants across ${city.name} by name, cuisine, neighborhood, and location, with a clear Demeter Score for audience fit.`,
     alternates: { canonical: `/city/${city.slug}/map` },
   };
 }

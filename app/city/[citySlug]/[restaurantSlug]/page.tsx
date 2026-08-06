@@ -59,7 +59,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ cit
           <div className="restaurant-score" data-band={insight.band} data-score-tier={demeterScoreTier(insight.value)} aria-label={`Demeter Score ${insight.value} out of 100, ${demeterScoreTierLabel(insight.value)}, ${insight.confidence.toLocaleLowerCase()} confidence`}>
             <span>Demeter Score</span>
             <strong>{insight.value}</strong>
-            <small>{insight.confidence} evidence confidence<br />Precomputed AI neighborhood fit</small>
+            <small>{insight.confidence} confidence<br />Audience fit estimate</small>
           </div>
         </header>
 
@@ -72,17 +72,17 @@ export default async function RestaurantPage({ params }: { params: Promise<{ cit
         {(insight.goodSigns.length > 0 || insight.watchOuts.length > 0) && (
           <section className="score-evidence" aria-labelledby="score-evidence-title">
             <header>
-              <div><p className="eyebrow">Score context</p><h2 id="score-evidence-title">What shaped the score.</h2></div>
-              <p>Signals found in available restaurant-owned and structured details</p>
+              <div><p className="eyebrow">Details behind the score</p><h2 id="score-evidence-title">What shaped the score.</h2></div>
+              <p>Clues from the restaurant and its neighborhood</p>
             </header>
             <div className="score-evidence-grid">
               <article data-theme="good">
-                <h3>Stronger local signals</h3>
-                {insight.goodSigns.length ? <ul>{insight.goodSigns.map((theme) => <li key={`${theme.title}:${theme.detail}`}><strong>{theme.title}</strong>{theme.detail !== theme.title && <span>{theme.detail}</span>}</li>)}</ul> : <p>No distinct local-leaning signal was available.</p>}
+                <h3>Stronger local clues</h3>
+                {insight.goodSigns.length ? <ul>{insight.goodSigns.map((theme) => <li key={`${theme.title}:${theme.detail}`}><strong>{theme.title}</strong>{theme.detail !== theme.title && <span>{theme.detail}</span>}</li>)}</ul> : <p>No distinct local clue was available.</p>}
               </article>
               <article data-theme="watch">
-                <h3>Signals to weigh</h3>
-                {insight.watchOuts.length ? <ul>{insight.watchOuts.map((theme) => <li key={`${theme.title}:${theme.detail}`}><strong>{theme.title}</strong>{theme.detail !== theme.title && <span>{theme.detail}</span>}</li>)}</ul> : <p>No distinct visitor-leaning signal was available.</p>}
+                <h3>Things to consider</h3>
+                {insight.watchOuts.length ? <ul>{insight.watchOuts.map((theme) => <li key={`${theme.title}:${theme.detail}`}><strong>{theme.title}</strong>{theme.detail !== theme.title && <span>{theme.detail}</span>}</li>)}</ul> : <p>No distinct visitor-leaning clue was available.</p>}
               </article>
             </div>
           </section>

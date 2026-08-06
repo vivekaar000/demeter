@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ citySlug:
   if (!city) notFound();
   return {
     title: `${city.name} restaurant directory`,
-    description: `Explore AI-scored restaurants in ${city.name} by name, cuisine, neighborhood, and address.`,
+    description: `Explore restaurants in ${city.name} by name, cuisine, neighborhood, and address, with a clear Demeter Score for audience fit.`,
     alternates: { canonical: `/city/${city.slug}` },
   };
 }
@@ -45,7 +45,7 @@ export default async function CityPage({ params }: { params: Promise<{ citySlug:
         <p className="eyebrow">Restaurant directory</p>
         <h1>Explore <em>{snapshot.city.name}.</em></h1>
         <div className="city-hero-meta">
-          <p>{snapshot.restaurants.length.toLocaleString("en-US")} AI-scored restaurants to browse by cuisine, neighborhood, address, and neighborhood fit.</p>
+          <p>{snapshot.restaurants.length.toLocaleString("en-US")} restaurants to browse by cuisine, neighborhood, address, and neighborhood fit.</p>
           <Link href={`/city/${snapshot.city.slug}/map`}>Open the map</Link>
         </div>
         </section>
@@ -53,7 +53,7 @@ export default async function CityPage({ params }: { params: Promise<{ citySlug:
         <section className="city-seo-note">
         <p className="eyebrow">About the score</p>
         <h2>One rubric. Every restaurant.</h2>
-        <p>A higher Demeter Score means the available evidence points more strongly toward repeat, everyday local use. It is an AI estimate of audience fit, not a rating of food quality.</p>
+        <p>A higher Demeter Score means the available details point more strongly toward repeat, everyday local use. It is an estimate of audience fit, not a rating of food quality.</p>
         </section>
       </main>
       <SiteFooter />

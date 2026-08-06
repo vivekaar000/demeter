@@ -1202,7 +1202,7 @@ h3 {
 }
 
 :root[data-theme="dark"] .leaflet-tile-pane {
-  filter: grayscale(0.46) sepia(0.05) saturate(0.72) brightness(0.76) contrast(0.96);
+  filter: grayscale(0.52) sepia(0.05) saturate(0.68) brightness(0.58) contrast(1.04);
 }
 
 :root[data-theme="dark"] .leaflet-overlay-pane path {

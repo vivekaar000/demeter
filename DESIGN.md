@@ -216,7 +216,7 @@ global header, stores the visitor's choice locally, and applies the choice
 before the page paints so navigation and content do not flash between modes.
 
 The map follows the selected mode. Light mode uses the original pale map tiles;
-dark mode applies a restrained gray wash to the original map tiles, avoiding both a
-white canvas and an unreadable black basemap. Restaurant score
+dark mode applies a restrained dark-gray wash to the original map tiles, avoiding
+both a white canvas and an unreadable black basemap. Restaurant score
 markers retain their tier meaning in both modes, with brighter dark-mode marker
 colors so score differences stay visible without relying on the map background.

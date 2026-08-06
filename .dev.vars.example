@@ -1,0 +1,3 @@
+# Vercel/Next development needs no provider credentials.
+# Local score imports use .demeter/operator.sqlite.
+DEMETER_OPERATOR_DB=.demeter/operator.sqlite

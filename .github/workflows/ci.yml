@@ -1,0 +1,53 @@
+name: Demeter verification
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run scores:validate-release
+      - run: npm audit --omit=dev
+      - run: npm audit
+      - run: git diff --check
+      - name: Scan tracked text for credential-shaped values
+        shell: bash
+        run: |
+          if git grep -nE '(sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{20,}|-----BEGIN (RSA|EC|OPENSSH|PRIVATE) KEY-----)' -- ':!package-lock.json'; then
+            echo "Credential-shaped text found in tracked files."
+            exit 1
+          fi
+      - run: npm run build
+      - name: Start production server
+        shell: bash
+        run: |
+          npm run start > /tmp/demeter-next.log 2>&1 &
+          echo $! > /tmp/demeter-next.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:3000/ > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/demeter-next.log
+          exit 1
+      - run: npm run test:smoke
+      - name: Stop production server
+        if: always()
+        shell: bash
+        run: test -f /tmp/demeter-next.pid && kill "$(cat /tmp/demeter-next.pid)" || true

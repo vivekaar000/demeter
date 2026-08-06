@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-12T14:45:00-05:00",
+  "title": "Design System: Demeter",
+  "extensions": {
+    "colorMeta": {
+      "sun-vermilion": { "role": "primary", "displayName": "Sun Vermilion", "canonical": "oklch(61% 0.18 38)", "tonalRamp": ["oklch(20% 0.07 38)", "oklch(30% 0.10 38)", "oklch(40% 0.13 38)", "oklch(50% 0.16 38)", "oklch(61% 0.18 38)", "oklch(72% 0.14 38)", "oklch(84% 0.08 38)", "oklch(95% 0.025 38)"] },
+      "sun-deep": { "role": "primary", "displayName": "Sun Deep", "canonical": "oklch(48% 0.16 36)", "tonalRamp": ["oklch(18% 0.06 36)", "oklch(28% 0.09 36)", "oklch(38% 0.13 36)", "oklch(48% 0.16 36)", "oklch(60% 0.15 36)", "oklch(72% 0.12 36)", "oklch(84% 0.07 36)", "oklch(95% 0.02 36)"] },
+      "paper-daylight": { "role": "neutral", "displayName": "Paper Daylight", "canonical": "oklch(95% 0.018 82)", "tonalRamp": ["oklch(15% 0.012 82)", "oklch(28% 0.014 82)", "oklch(42% 0.016 82)", "oklch(56% 0.018 82)", "oklch(70% 0.018 82)", "oklch(82% 0.018 82)", "oklch(90% 0.018 82)", "oklch(95% 0.018 82)"] },
+      "paper-shadow": { "role": "neutral", "displayName": "Paper Shadow", "canonical": "oklch(89% 0.023 78)", "tonalRamp": ["oklch(15% 0.012 78)", "oklch(28% 0.015 78)", "oklch(42% 0.018 78)", "oklch(56% 0.021 78)", "oklch(70% 0.023 78)", "oklch(80% 0.023 78)", "oklch(89% 0.023 78)", "oklch(95% 0.018 78)"] },
+      "ink-soil": { "role": "neutral", "displayName": "Ink Soil", "canonical": "oklch(20% 0.012 80)", "tonalRamp": ["oklch(15% 0.010 80)", "oklch(20% 0.012 80)", "oklch(32% 0.012 80)", "oklch(46% 0.011 80)", "oklch(60% 0.010 80)", "oklch(74% 0.009 80)", "oklch(87% 0.008 80)", "oklch(95% 0.006 80)"] },
+      "local-cedar": { "role": "secondary", "displayName": "Local Cedar", "canonical": "oklch(45% 0.075 155)", "tonalRamp": ["oklch(16% 0.028 155)", "oklch(27% 0.045 155)", "oklch(36% 0.062 155)", "oklch(45% 0.075 155)", "oklch(57% 0.070 155)", "oklch(70% 0.055 155)", "oklch(83% 0.035 155)", "oklch(95% 0.012 155)"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Monumental Display", "purpose": "One decisive statement per major page or scroll chapter." },
+      "headline": { "displayName": "Editorial Headline", "purpose": "Section titles and restaurant names." },
+      "body": { "displayName": "Guide Prose", "purpose": "Readable explanations capped at 68 characters per line." },
+      "label": { "displayName": "Cartographic Label", "purpose": "Short metadata, filters, coordinates, and controls." }
+    },
+    "shadows": [
+      { "name": "map-lift", "value": "0 18px 48px rgba(24, 22, 17, 0.16)", "purpose": "Selected restaurant panel over the map." },
+      { "name": "paper-edge", "value": "0 10px 30px rgba(24, 22, 17, 0.08)", "purpose": "Sticky paper transitions only." }
+    ],
+    "motion": [
+      { "name": "ease-out-quint", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Default interaction and reveal easing." },
+      { "name": "ease-out-expo", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Large scroll chapter transitions." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "720px" },
+      { "name": "compact", "value": "980px" },
+      { "name": "wide", "value": "1440px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The main action on paper surfaces.",
+      "html": "<button class=\"ds-btn-primary\">SEARCH NASHVILLE</button>",
+      "css": ".ds-btn-primary{min-height:44px;padding:14px 18px;border:0;border-radius:0;background:#181611;color:#F3EFE5;font:600 11px/1.4 monospace;letter-spacing:.12em;text-transform:uppercase;transition:background .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1)}.ds-btn-primary:hover{background:#A82F1C;transform:translateY(-2px)}.ds-btn-primary:focus-visible{outline:2px solid #D44728;outline-offset:4px}.ds-btn-primary:active{background:#181611;transform:translateY(0)}"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "description": "A square, stateful map filter.",
+      "html": "<button class=\"ds-filter\" aria-pressed=\"true\">HIGH LOCAL FACTOR</button>",
+      "css": ".ds-filter{min-height:44px;padding:10px 13px;border:1px solid #181611;border-radius:0;background:transparent;color:#181611;font:600 10px/1.4 monospace;letter-spacing:.09em;text-transform:uppercase;transition:background .3s cubic-bezier(.22,1,.36,1),color .3s cubic-bezier(.22,1,.36,1)}.ds-filter[aria-pressed=true]{background:#181611;color:#F3EFE5}.ds-filter:hover{background:#E5DED0}.ds-filter[aria-pressed=true]:hover{background:#A82F1C}.ds-filter:focus-visible{outline:2px solid #D44728;outline-offset:3px}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "A literal location or restaurant search field.",
+      "html": "<label class=\"ds-search-label\">SEARCH <input class=\"ds-search\" placeholder=\"Restaurant or neighborhood\"></label>",
+      "css": ".ds-search-label{display:grid;gap:8px;color:#625D53;font:600 10px/1.4 monospace;letter-spacing:.12em;text-transform:uppercase}.ds-search{min-height:48px;padding:14px 0;border:0;border-bottom:1px solid #181611;border-radius:0;background:transparent;color:#181611;font:400 18px/1.4 Georgia,serif}.ds-search:focus{outline:0;border-color:#D44728;box-shadow:0 2px 0 #D44728}.ds-search::placeholder{color:#625D53}"
+    },
+    {
+      "name": "Local Factor Dial",
+      "kind": "custom",
+      "description": "Score, written band, and confidence shown as one readable unit.",
+      "html": "<div class=\"ds-dial\"><strong>82</strong><span>HIGH LOCAL FACTOR</span><small>84% CONFIDENCE</small></div>",
+      "css": ".ds-dial{width:180px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #181611;border-radius:50%;color:#181611;background:#F3EFE5}.ds-dial strong{font:400 76px/.8 Georgia,serif;letter-spacing:-.06em}.ds-dial span,.ds-dial small{margin-top:10px;font:600 9px/1.4 monospace;letter-spacing:.1em;text-transform:uppercase}.ds-dial span{color:#315F49}.ds-dial small{color:#625D53}"
+    },
+    {
+      "name": "Selected Place Sheet",
+      "kind": "custom",
+      "description": "A lifted paper sheet over geographic content.",
+      "html": "<article class=\"ds-place\"><small>SELECTED PLACE</small><h3>King Market</h3><p>82 LOCAL FACTOR · HIGH CONFIDENCE</p><a href=\"#\">VIEW EVIDENCE</a></article>",
+      "css": ".ds-place{max-width:330px;padding:24px;border:1px solid #181611;border-radius:0;background:#F3EFE5;color:#181611;box-shadow:0 18px 48px rgba(24,22,17,.16)}.ds-place small,.ds-place p,.ds-place a{font:600 9px/1.5 monospace;letter-spacing:.1em;text-transform:uppercase}.ds-place h3{margin:18px 0 10px;font:400 42px/.95 Georgia,serif;letter-spacing:-.04em}.ds-place p{color:#315F49}.ds-place a{display:block;margin-top:20px;padding-top:14px;border-top:1px solid #181611;color:#181611}.ds-place a:focus-visible{outline:2px solid #D44728;outline-offset:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The City Under the Sun",
+    "overview": "Demeter feels like a precise paper map opened on a Nashville sidewalk at noon. A large vermilion sun moves behind the existing pixel-art goddess, then resolves into the dot, dial, and location marker used throughout the product. The design is expressive where the brand introduces itself and quiet where people compare restaurants.",
+    "keyCharacteristics": ["A committed vermilion sun as the single memorable brand gesture.", "Existing black pixel artwork, never recolored or smoothed.", "Paper texture, contour lines, coordinates, and disciplined rules.", "Scroll motion that moves from city scale to restaurant scale."],
+    "rules": [
+      { "name": "The One Sun Rule", "body": "Every viewport has one visual sun or active red focal point.", "section": "colors" },
+      { "name": "The Evidence Palette Rule", "body": "Score colors always travel with a number or written label.", "section": "colors" },
+      { "name": "The Plain Noun Rule", "body": "Labels and actions use familiar nouns and verbs.", "section": "typography" },
+      { "name": "The Flat-by-Default Rule", "body": "A surface does not receive a shadow unless it overlaps moving or geographic content.", "section": "elevation" }
+    ],
+    "dos": ["Do keep the existing Demeter pixel artwork sharp and black.", "Do show Local Factor, confidence, freshness, and reasons together.", "Do use transforms and opacity for motion with exponential ease-out curves."],
+    "donts": ["Don't use vague agrarian poetry as a substitute for product language.", "Don't use faux-luxury beige minimalism with oversized empty areas.", "Don't ship fake authentication, dead controls, or hundreds of unpaged list rows."]
+  }
+}

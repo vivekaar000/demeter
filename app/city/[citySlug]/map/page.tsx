@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { GlobalMap } from "@/app/components/GlobalMap";
 import { SiteHeader } from "@/app/components/SiteChrome";
 import { getPublishedCity } from "@/lib/demeter/catalog";
-import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL } from "@/lib/demeter/map-config";
+import { MAP_TILE_ATTRIBUTION, MAP_TILE_URL_DARK, MAP_TILE_URL_LIGHT } from "@/lib/demeter/map-config";
 import { getPublicCitySnapshot } from "@/lib/demeter/public-catalog";
 import { mapSnapshot } from "@/lib/demeter/public-view";
 
@@ -30,7 +30,8 @@ export default async function CityMapPage({ params }: { params: Promise<{ citySl
       <main id="main-content" tabIndex={-1}>
         <GlobalMap
           initialSnapshot={mapSnapshot(snapshot)}
-          tileUrl={MAP_TILE_URL}
+          tileUrlLight={MAP_TILE_URL_LIGHT}
+          tileUrlDark={MAP_TILE_URL_DARK}
           attribution={MAP_TILE_ATTRIBUTION}
         />
       </main>

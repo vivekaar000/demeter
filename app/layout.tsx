@@ -2,6 +2,19 @@ import type { Metadata } from "next";
 import { SITE_ORIGIN } from "@/lib/demeter/site";
 import "./globals.css";
 
+const themeBootstrapScript = `(() => {
+  try {
+    const storedTheme = window.localStorage.getItem("demeter-theme");
+    const theme = storedTheme === "light" ? "light" : "dark";
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+  } catch {
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.style.colorScheme = "dark";
+  }
+})();`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: {
@@ -32,7 +45,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

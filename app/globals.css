@@ -252,6 +252,54 @@ h3 {
   gap: clamp(18px, 2.2vw, 36px);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 28px);
+}
+
+.theme-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 180ms var(--ease-out), background 180ms var(--ease-out), border-color 180ms var(--ease-out);
+}
+
+.theme-toggle:hover {
+  border-color: var(--ink);
+  color: var(--paper-bright);
+  background: var(--ink);
+}
+
+.theme-toggle-mark {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  display: block;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.theme-toggle-mark--light {
+  border-color: var(--sun);
+  background: var(--sun);
+}
+
+.theme-toggle-mark--dark {
+  background: var(--ink);
+  box-shadow: inset 4px -3px 0 var(--paper);
+}
+
 .desktop-nav a,
 .mobile-nav-trigger,
 .mobile-nav a {
@@ -723,6 +771,7 @@ h3 {
 @media (max-width: 800px) {
   :root { --page: calc(100vw - 36px); --section: 100px; }
   .desktop-nav { display: none; }
+  .header-actions { gap: 10px; }
   .mobile-nav { position: relative; display: block; }
   .mobile-nav-trigger { min-width: 44px; justify-content: flex-end; }
   .mobile-nav nav { position: fixed; inset: 72px 16px auto auto; width: min(280px, calc(100vw - 32px)); margin: 0; flex-direction: column; padding: 10px 16px; border: 1px solid var(--ink); background: var(--paper-bright); box-shadow: 0 18px 48px color-mix(in oklab, var(--ink) 14%, transparent); }
@@ -772,6 +821,9 @@ h3 {
   :root { --page: calc(100vw - 32px); --section: 84px; }
   .site-header { padding: 0 16px; }
   .brand { font-size: 20px; }
+  .header-actions { gap: 8px; }
+  .theme-toggle { padding: 0 9px; }
+  .theme-toggle-label { display: none; }
   .sun-hero-static h1 { font-size: clamp(58px, 18vw, 82px); }
   .hero-location { max-width: 29ch; line-height: 1.55; }
   .search-row { flex-direction: column; border: 1px solid var(--ink); }
@@ -920,7 +972,7 @@ h3 {
 .reading-actions a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--map-ink); font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: 0; text-transform: none; }
 .reading-actions a:hover { color: #fff; background: var(--map-slate); }
 
-/* Map repairs — preserve Demeter's original editorial field-guide language. */
+/* Map repairs preserve Demeter's original editorial field-guide language. */
 .map-page {
   --map-ink: var(--ink);
   --map-muted: var(--ink-soft);
@@ -1082,46 +1134,124 @@ h3 {
   color: var(--paper-bright);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: oklch(18% 0.014 78);
-    --paper-shadow: oklch(23% 0.016 78);
-    --paper-bright: oklch(28% 0.018 80);
-    --ink: oklch(94% 0.018 82);
-    --ink-soft: oklch(77% 0.018 80);
-    --ink-faint: oklch(71% 0.016 80);
-    --rule: oklch(38% 0.02 78);
-    --rule-strong: oklch(66% 0.02 80);
-    --sun: oklch(70% 0.17 40);
-    --sun-deep: oklch(76% 0.14 42);
-    --local: oklch(72% 0.09 155);
-    --mixed: oklch(76% 0.1 80);
-    --score-high: #70d89e;
-    --score-strong: #78c4d1;
-    --score-medium: #edbd67;
-    --score-low: #ff8067;
-    color-scheme: dark;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 
-  body::after {
-    opacity: 0.08;
-    mix-blend-mode: screen;
-  }
+:root[data-theme="dark"] {
+  --paper: oklch(18% 0.014 78);
+  --paper-shadow: oklch(23% 0.016 78);
+  --paper-bright: oklch(28% 0.018 80);
+  --ink: oklch(94% 0.018 82);
+  --ink-soft: oklch(77% 0.018 80);
+  --ink-faint: oklch(71% 0.016 80);
+  --rule: oklch(38% 0.02 78);
+  --rule-strong: oklch(66% 0.02 80);
+  --sun: oklch(70% 0.17 40);
+  --sun-deep: oklch(76% 0.14 42);
+  --local: oklch(72% 0.09 155);
+  --mixed: oklch(76% 0.1 80);
+  --score-high: #70d89e;
+  --score-strong: #78c4d1;
+  --score-medium: #edbd67;
+  --score-low: #ff8067;
+  color-scheme: dark;
+}
 
-  .brand-logo,
-  .hero-static-art img,
-  .closing-inner img,
-  .about-signoff img,
-  .brand-logo,
-  .hero-static-art img,
-  .closing-inner img,
-  .about-signoff img {
-    filter: invert(1);
-  }
+:root[data-theme="dark"] body::after {
+  opacity: 0.08;
+  mix-blend-mode: screen;
+}
 
-  .leaflet-tile-pane {
-    filter: grayscale(0.92) sepia(0.14) saturate(0.5) brightness(0.42) contrast(1.18);
-  }
+:root[data-theme="dark"] .brand-logo,
+:root[data-theme="dark"] .hero-static-art img,
+:root[data-theme="dark"] .closing-inner img,
+:root[data-theme="dark"] .about-signoff img {
+  filter: invert(1);
+}
+
+/* The map gets a true black canvas in dark mode. A dimmed dark basemap keeps
+   streets and labels discoverable while the surface stays visually black. */
+:root[data-theme="dark"] .map-page {
+  --map-ink: var(--ink);
+  --map-muted: var(--ink-soft);
+  --map-rule: oklch(43% 0.018 78);
+  --map-sidebar: oklch(12% 0.012 78);
+  --map-canvas: #000;
+  --map-soft: oklch(17% 0.014 78);
+  --map-accent: var(--sun);
+  --map-accent-soft: color-mix(in oklab, var(--sun) 17%, var(--map-sidebar));
+  --map-slate: var(--sun-deep);
+}
+
+:root[data-theme="dark"] .map-page .site-header {
+  border-color: var(--rule);
+  background: color-mix(in oklab, var(--paper) 94%, transparent);
+}
+
+:root[data-theme="dark"] .field-map,
+:root[data-theme="dark"] .field-map-stage,
+:root[data-theme="dark"] .leaflet-field,
+:root[data-theme="dark"] .leaflet-container {
+  background: #000;
+}
+
+:root[data-theme="dark"] .field-sidebar {
+  background: var(--map-sidebar);
+  box-shadow: none;
+}
+
+:root[data-theme="dark"] .leaflet-tile-pane {
+  filter: grayscale(1) brightness(0.24) contrast(1.28) saturate(0.7);
+}
+
+:root[data-theme="dark"] .leaflet-overlay-pane path {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.75));
+}
+
+:root[data-theme="dark"] .leaflet-control-zoom a {
+  border-color: var(--map-rule) !important;
+  color: var(--map-ink) !important;
+  background: var(--map-sidebar) !important;
+}
+
+:root[data-theme="dark"] .leaflet-control-attribution {
+  color: var(--map-muted) !important;
+  background: rgb(8 8 8 / 0.9) !important;
+}
+
+:root[data-theme="dark"] .leaflet-tooltip {
+  border-color: var(--map-rule);
+  color: var(--map-ink);
+  background: var(--map-sidebar);
+}
+
+:root[data-theme="dark"] .map-loading {
+  color: var(--map-muted);
+  background: #000;
+}
+
+:root[data-theme="dark"] .map-show-all,
+:root[data-theme="dark"] .map-toggle {
+  border-color: var(--map-rule);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+:root[data-theme="dark"] .map-show-all:hover,
+:root[data-theme="dark"] .map-toggle:hover,
+:root[data-theme="dark"] .load-more:hover {
+  border-color: var(--sun-deep);
+  color: var(--paper);
+  background: var(--sun-deep);
+}
+
+:root[data-theme="dark"] .field-search-shell:focus-within {
+  background: color-mix(in oklab, var(--sun) 12%, var(--map-sidebar));
+}
+
+:root[data-theme="dark"] .field-search input::placeholder {
+  color: var(--ink-faint);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -1136,7 +1266,7 @@ h3 {
 }
 
 @media (prefers-contrast: more) {
-  :root {
+  :root[data-theme="light"] {
     --paper: #fff;
     --paper-shadow: #fff;
     --paper-bright: #fff;
@@ -1173,8 +1303,8 @@ h3 {
   }
 }
 
-@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
-  :root {
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"] {
     --paper: #000;
     --paper-shadow: #000;
     --paper-bright: #101010;

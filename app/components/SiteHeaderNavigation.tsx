@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
+import { ThemeToggle } from "./ThemeToggle";
 
 const navigation = [
   ["Directory", "/city/nashville"],
@@ -54,14 +55,17 @@ export function SiteHeaderNavigation() {
           <Image className="brand-logo" src="/assets/demeter-logo-v2.png" width="256" height="256" alt="" priority unoptimized />
           <span>Demeter</span>
         </Link>
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined}>{label}</Link>)}
-        </nav>
-        <div className="mobile-nav">
-          <button className="mobile-nav-trigger" type="button" popoverTarget="mobile-navigation" aria-controls="mobile-navigation">Menu</button>
-          <nav id="mobile-navigation" popover="auto" aria-label="Mobile navigation">
-            {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined} onClick={closeMobileNavigation}>{label}</Link>)}
+        <div className="header-actions">
+          <nav className="desktop-nav" aria-label="Primary navigation">
+            {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined}>{label}</Link>)}
           </nav>
+          <div className="mobile-nav">
+            <button className="mobile-nav-trigger" type="button" popoverTarget="mobile-navigation" aria-controls="mobile-navigation">Menu</button>
+            <nav id="mobile-navigation" popover="auto" aria-label="Mobile navigation">
+              {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined} onClick={closeMobileNavigation}>{label}</Link>)}
+            </nav>
+          </div>
+          <ThemeToggle />
         </div>
       </header>
     </>

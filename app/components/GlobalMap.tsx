@@ -12,7 +12,14 @@ import {
 } from "@/lib/demeter/map-index";
 import { demeterScoreTier, demeterScoreTierLabel, PUBLIC_SCORE_COLORS, type MapRestaurant, type MapSnapshot } from "@/lib/demeter/public-view";
 
-type MapProps = { initialSnapshot: MapSnapshot; tileUrl: string; attribution: string };
+type Theme = "light" | "dark";
+
+type MapProps = {
+  initialSnapshot: MapSnapshot;
+  tileUrlLight: string;
+  tileUrlDark: string;
+  attribution: string;
+};
 
 type ExplorerState = {
   query: string;
@@ -68,8 +75,21 @@ function writeUrlState(state: ExplorerState, push = false) {
   window.history[push ? "pushState" : "replaceState"]({}, "", url);
 }
 
-function scoreColor(score: number): string {
-  return PUBLIC_SCORE_COLORS[demeterScoreTier(score)];
+const DARK_SCORE_COLORS: Record<keyof typeof PUBLIC_SCORE_COLORS, string> = {
+  high: "#70d89e",
+  strong: "#78c4d1",
+  medium: "#edbd67",
+  low: "#ff8067",
+};
+
+function readDocumentTheme(): Theme {
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
+function scoreColor(score: number, theme: Theme): string {
+  const tier = demeterScoreTier(score);
+  return theme === "dark" ? DARK_SCORE_COLORS[tier] : PUBLIC_SCORE_COLORS[tier];
 }
 
 function applyMarkerAppearance(
@@ -77,11 +97,12 @@ function applyMarkerAppearance(
   restaurant: MapRestaurant,
   selected: boolean,
   hovered: boolean,
+  theme: Theme,
 ) {
   marker.setRadius(selected ? 12 : hovered ? 10 : 7);
   marker.setStyle({
-    color: selected ? "#241C18" : "#FFFCF7",
-    fillColor: hovered ? "#253B38" : scoreColor(restaurant.demeterScore),
+    color: selected ? (theme === "dark" ? "#F3EFE5" : "#241C18") : theme === "dark" ? "#F3EFE5" : "#FFFCF7",
+    fillColor: hovered ? (theme === "dark" ? "#F3B08A" : "#253B38") : scoreColor(restaurant.demeterScore, theme),
     fillOpacity: 1,
     opacity: 1,
     weight: selected ? 4 : hovered ? 3.5 : 2.5,
@@ -89,9 +110,10 @@ function applyMarkerAppearance(
   if (selected || hovered) marker.bringToFront();
 }
 
-export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
+export function GlobalMap({ initialSnapshot, tileUrlLight, tileUrlDark, attribution }: MapProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
+  const tileLayerRef = useRef<import("leaflet").TileLayer | null>(null);
   const layerRef = useRef<import("leaflet").LayerGroup | null>(null);
   const zoomControlRef = useRef<import("leaflet").Control.Zoom | null>(null);
   const markerRef = useRef(new Map<string, import("leaflet").CircleMarker>());
@@ -109,7 +131,16 @@ export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
   const [markersReady, setMarkersReady] = useState(false);
   const [mapMode, setMapMode] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [theme, setTheme] = useState<Theme>("dark");
   const deferredQuery = useDeferredValue(state.query);
+
+  useEffect(() => {
+    const syncTheme = () => setTheme(readDocumentTheme());
+    syncTheme();
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
+  }, []);
 
   const neighborhoods = useMemo(
     () => [...new Set(initialSnapshot.restaurants.map((restaurant) => restaurant.neighborhood).filter((value) => value && value !== "Citywide"))].sort(),
@@ -152,8 +183,8 @@ export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
     const marker = markerRef.current.get(id);
     const restaurant = restaurantsById.get(id);
     if (!marker || !restaurant) return;
-    applyMarkerAppearance(marker, restaurant, selectedIdRef.current === id, hoveredIdRef.current === id);
-  }, [restaurantsById]);
+    applyMarkerAppearance(marker, restaurant, selectedIdRef.current === id, hoveredIdRef.current === id, theme);
+  }, [restaurantsById, theme]);
 
   const setHoveredRestaurant = useCallback((nextId: string) => {
     const previousId = hoveredIdRef.current;
@@ -211,7 +242,8 @@ export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
       zoomControlRef.current = L.control.zoom({
         position: window.matchMedia("(max-width: 800px)").matches ? "topleft" : "bottomright",
       }).addTo(map);
-      L.tileLayer(tileUrl, { attribution, maxZoom: 19 }).addTo(map);
+      const initialTileUrl = readDocumentTheme() === "dark" ? tileUrlDark : tileUrlLight;
+      tileLayerRef.current = L.tileLayer(initialTileUrl, { attribution, maxZoom: 19 }).addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
       map.setView([initialSnapshot.city.centerLat, initialSnapshot.city.centerLng], 11);
       mapRef.current = map;
@@ -219,7 +251,12 @@ export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
     }
     void initializeMap();
     return () => { active = false; };
-  }, [attribution, initialSnapshot.city.centerLat, initialSnapshot.city.centerLng, tileUrl]);
+  }, [attribution, initialSnapshot.city.centerLat, initialSnapshot.city.centerLng, tileUrlDark, tileUrlLight]);
+
+  useEffect(() => {
+    if (!tileLayerRef.current) return;
+    tileLayerRef.current.setUrl(theme === "dark" ? tileUrlDark : tileUrlLight);
+  }, [theme, tileUrlDark, tileUrlLight]);
 
   useEffect(() => {
     if (!mapReady || !zoomControlRef.current) return;
@@ -246,7 +283,7 @@ export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
           radius: 7,
           weight: 2.5,
           color: "#FFFCF7",
-          fillColor: scoreColor(restaurant.demeterScore),
+          fillColor: scoreColor(restaurant.demeterScore, theme),
           fillOpacity: 1,
         }).bindTooltip(`${restaurant.name} · ${restaurant.demeterScore} pts`, { direction: "top", offset: [0, -10] });
         marker.on("click", () => selectRestaurant(restaurant, true));
@@ -254,13 +291,18 @@ export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
         marker.on("mouseout", () => setHoveredRestaurant(""));
         marker.addTo(layerRef.current);
         markerRef.current.set(restaurant.id, marker);
-        applyMarkerAppearance(marker, restaurant, selectedIdRef.current === restaurant.id, hoveredIdRef.current === restaurant.id);
+        applyMarkerAppearance(marker, restaurant, selectedIdRef.current === restaurant.id, hoveredIdRef.current === restaurant.id, theme);
       }
       setMarkersReady(true);
     }
     void renderMarkers();
     return () => { active = false; };
-  }, [initialSnapshot.restaurants, mapReady, markersReady, selectRestaurant, setHoveredRestaurant]);
+  }, [initialSnapshot.restaurants, mapReady, markersReady, selectRestaurant, setHoveredRestaurant, theme]);
+
+  useEffect(() => {
+    if (!markersReady) return;
+    for (const id of markerRef.current.keys()) updateMarkerForId(id);
+  }, [markersReady, theme, updateMarkerForId]);
 
   useEffect(() => {
     if (!markersReady || !layerRef.current) return;
@@ -294,6 +336,7 @@ export function GlobalMap({ initialSnapshot, tileUrl, attribution }: MapProps) {
     mapRef.current = null;
     layerRef.current = null;
     zoomControlRef.current = null;
+    tileLayerRef.current = null;
     markerRef.current.clear();
   }, []);
 

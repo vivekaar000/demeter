@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { analysisReportFileSchema, consolidateReports } from "../lib/demeter/domain/score-reports.ts";
+import { analysisReportFileSchema, consolidateReports, deriveLocalFit } from "../lib/demeter/domain/score-reports.ts";
 
 const reportFile = JSON.parse(readFileSync(new URL("../data/demeter-analysis-reports.json", import.meta.url), "utf8"));
 
@@ -19,8 +19,33 @@ test("duplicate catalog reports consolidate deterministically", () => {
   assert.equal(rows.length, 1);
   const second = { ...rows[0], id: "source:duplicate", score: 1, aiScore: 1, confidence: 20 };
   const consolidated = consolidateReports([rows[0], second]);
-  assert.equal(consolidated.localFactor, Math.round((rows[0].score * rows[0].confidence + 1 * 20) / (rows[0].confidence + 20)));
+  const signals = Object.fromEntries(Object.keys(rows[0].signals).map((key) => [
+    key,
+    Math.round((rows[0].signals[key] * rows[0].confidence + rows[0].signals[key] * 20) / (rows[0].confidence + 20)),
+  ]));
+  assert.equal(consolidated.localFactor, deriveLocalFit(signals).score);
   assert.equal(consolidated.confidence, rows[0].confidence);
+});
+
+test("local-fit score is the equal-weight average of six inverted clues", () => {
+  const signals = {
+    priceInflation: 0,
+    reviewLinguistics: 20,
+    crowdDensity: 40,
+    menuEngineering: 60,
+    repeatLocalLoyalty: 80,
+    attractionProximity: 100,
+  };
+  const result = deriveLocalFit(signals);
+  assert.deepEqual(result.factors, {
+    priceInflation: 100,
+    reviewLinguistics: 80,
+    crowdDensity: 60,
+    menuEngineering: 40,
+    repeatLocalLoyalty: 20,
+    attractionProximity: 0,
+  });
+  assert.equal(result.score, 50);
 });
 
 test("invalid score ranges are rejected", () => {

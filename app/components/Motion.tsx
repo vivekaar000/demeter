@@ -9,8 +9,8 @@ export function HeroScene({ restaurantCount }: { restaurantCount: number }) {
       <div className="hero-contours" aria-hidden="true" />
       <div className="hero-static-copy">
         <p className="hero-location">Demeter restaurant guide</p>
-        <h1 id="home-hero-title">Find a restaurant that fits your night.</h1>
-        <p>Explore {restaurantCount.toLocaleString("en-US")} Nashville restaurants, each with a Demeter Score for audience fit.</p>
+        <h1 id="home-hero-title">Find the local side of Nashville.</h1>
+        <p>Explore {restaurantCount.toLocaleString("en-US")} Nashville restaurants, each with a Demeter Score for local-vs-visitor fit.</p>
         <div className="search-field hero-search">
           <Link className="search-row" href="/city/nashville/map" aria-label="Explore the Nashville restaurant guide">
             <span className="launch-city-name">Nashville</span>

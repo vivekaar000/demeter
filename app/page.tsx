@@ -7,7 +7,7 @@ import { SiteFooter, SiteHeader } from "./components/SiteChrome";
 
 export const metadata: Metadata = {
   title: { absolute: "Demeter | Nashville restaurant guide" },
-  description: "Explore Nashville restaurants by name, cuisine, neighborhood, and location, with a clear Demeter Score for audience fit.",
+  description: "Find Nashville restaurants that lean local, with a clear Demeter Score for local-vs-visitor fit.",
   alternates: { canonical: "/" },
 };
 
@@ -20,8 +20,8 @@ export default function Home() {
         <section className="manifesto section-pad">
         <Reveal className="manifesto-copy">
           <p className="manifesto-kicker">A clearer guide before you browse</p>
-          <h2>Every restaurant has a score.</h2>
-          <p>Demeter estimates how strongly each restaurant fits repeat, everyday local life. The score helps you understand audience fit. It does not rate food quality.</p>
+          <h2>Go where the neighborhood goes.</h2>
+          <p>Demeter gives every restaurant the same six-clue score for local-vs-visitor fit, then puts practical details like price, neighborhood, confidence, and freshness beside it. Use the guide to find authentic neighborhood dining when the tourist default is not what you want. It does not rate food quality.</p>
           <Link className="text-link" href="/city/nashville/map">Browse Nashville restaurants</Link>
         </Reveal>
         <div className="factor-seal" aria-label={`${releaseCoverage.applicationRestaurants.toLocaleString("en-US")} Nashville restaurants in the guide`}>
@@ -35,7 +35,7 @@ export default function Home() {
         </div>
         <div className="home-guide-list">
           <article><h3>Search by name</h3><p>Look up a restaurant directly, then get directions or visit its official site.</p><Link href="/city/nashville#directory-search">Search the directory</Link></article>
-          <article><h3>Compare Demeter Scores</h3><p>Higher scores indicate stronger evidence of repeat, everyday local use.</p><Link href="/city/nashville">Compare restaurant scores</Link></article>
+          <article><h3>Read the local cues</h3><p>See the score alongside price, listing completeness, and plain-language confidence cues.</p><Link href="/city/nashville">Compare restaurants</Link></article>
           <article><h3>Explore neighborhoods</h3><p>Use the map, score filters, and directory together to find the right fit.</p><Link href="/city/nashville/map">Open the neighborhood map</Link></article>
         </div>
         </section>

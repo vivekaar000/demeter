@@ -4,6 +4,7 @@ import publicCatalogData from "../../data/demeter-public-catalog.json";
 import {
   analysisReportFileSchema,
   consolidateReports,
+  deriveLocalFit,
   releaseFileSchema,
   type AnalysisReport,
   type AnalysisReportFile,
@@ -136,6 +137,11 @@ export function validateReleaseFile(value: unknown): ReleaseFile {
   const parsed = releaseFileSchema.safeParse(value);
   if (!parsed.success) throw new Error(`Release validation failed: ${parsed.error.issues[0]?.message || "invalid release"}`);
   if (parsed.data.restaurants.length !== catalog.restaurants.length) throw new Error("Release restaurant count does not match public catalog.");
+  for (const restaurant of parsed.data.restaurants) {
+    if (restaurant.localFactor !== deriveLocalFit(restaurant.signals).score) {
+      throw new Error(`Release score does not match the fixed local-fit rubric for ${restaurant.id}.`);
+    }
+  }
   return parsed.data;
 }
 

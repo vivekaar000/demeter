@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -27,13 +27,14 @@ function isCurrentPage(pathname: string, href: string): boolean {
 export function SiteHeaderNavigation() {
   const pathname = usePathname();
   const locale = pathname.match(/^\/(es|fr|it)(?:\/|$)/)?.[1] ?? "en";
+  const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
   function closeMobileNavigation() {
-    document.getElementById("mobile-navigation")?.hidePopover?.();
+    setMobileNavigationOpen(false);
   }
 
   function focusMainContent(event: MouseEvent<HTMLAnchorElement>) {
@@ -60,8 +61,8 @@ export function SiteHeaderNavigation() {
             {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined}>{label}</Link>)}
           </nav>
           <div className="mobile-nav">
-            <button className="mobile-nav-trigger" type="button" popoverTarget="mobile-navigation" aria-controls="mobile-navigation">Menu</button>
-            <nav id="mobile-navigation" popover="auto" aria-label="Mobile navigation">
+            <button className="mobile-nav-trigger" type="button" aria-controls="mobile-navigation" aria-expanded={mobileNavigationOpen} onClick={() => setMobileNavigationOpen((open) => !open)}>Menu</button>
+            <nav id="mobile-navigation" data-open={mobileNavigationOpen} aria-label="Mobile navigation">
               {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined} onClick={closeMobileNavigation}>{label}</Link>)}
             </nav>
           </div>

@@ -189,6 +189,32 @@ export function localFactorToTouristRisk(localFactor: number): number {
   return 100 - clampScore(localFactor);
 }
 
+/**
+ * Public scoring contract: each clue contributes equally to the local-fit
+ * reading. The stored clue values are visitor-pressure readings; inversion
+ * turns each one into a 0–100 local-fit reading before averaging.
+ */
+export const LOCAL_FIT_KEYS = [
+  "priceInflation",
+  "reviewLinguistics",
+  "crowdDensity",
+  "menuEngineering",
+  "repeatLocalLoyalty",
+  "attractionProximity",
+] as const;
+
+export type LocalFitFactors = Record<(typeof LOCAL_FIT_KEYS)[number], number>;
+
+export function deriveLocalFit(signals: ScoreSignals): { score: number; factors: LocalFitFactors } {
+  const factors = Object.fromEntries(
+    LOCAL_FIT_KEYS.map((key) => [key, clampScore(100 - signals[key])]),
+  ) as LocalFitFactors;
+  const score = clampScore(
+    LOCAL_FIT_KEYS.reduce((total, key) => total + factors[key], 0) / LOCAL_FIT_KEYS.length,
+  );
+  return { score, factors };
+}
+
 function scorePriority(row: AnalysisReport): number {
   const websitePriority = row.websiteStatus === "used" ? 10_000 : row.websiteStatus === "unavailable" ? 5_000 : 0;
   return websitePriority + row.confidence;
@@ -229,14 +255,19 @@ export function consolidateReports(rows: AnalysisReport[]): ConsolidatedScore {
   const weighted = (read: (row: AnalysisReport) => number) => Math.round(
     rows.reduce((total, row) => total + read(row) * Math.max(1, row.confidence), 0) / totalWeight,
   );
-  const localFactor = weighted((row) => row.score);
   const signals = Object.fromEntries(SIGNAL_KEYS.map((key) => [key, weighted((row) => row.signals[key])])) as ScoreSignals;
+  const localFactor = deriveLocalFit(signals).score;
+  const audience = localFactor >= 70 ? "local" : localFactor >= 40 ? "mixed" : "visitor";
   return {
     localFactor,
     aiLocalFactor: weighted((row) => row.aiScore),
     confidence: Math.max(...rows.map((row) => row.confidence)),
-    audience: localFactor >= 70 ? "local" : localFactor >= 40 ? "mixed" : "visitor",
-    summary: /\breviews?\b/i.test(representative.summary) ? "" : representative.summary,
+    audience,
+    summary: audience === "local"
+      ? "The available public details lean toward repeat, everyday local life."
+      : audience === "mixed"
+        ? "The available public details show a mixed local-and-visitor pattern."
+        : "The available public details lean toward a more visitor-oriented setting.",
     signals,
     goodSigns: uniqueThemes(ordered, "goodSigns"),
     watchOuts: uniqueThemes(ordered, "watchOuts"),

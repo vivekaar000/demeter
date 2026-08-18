@@ -1,3 +1,4 @@
+import { deriveLocalFit, LOCAL_FIT_KEYS, type ScoreSignals } from "./domain/score-reports";
 import type { CitySnapshot, DemeterCity, DemeterRestaurant } from "./types";
 
 export type DirectoryRestaurant = Pick<DemeterRestaurant, "address" | "cuisine" | "id" | "name" | "neighborhood" | "priceLevel" | "slug"> & {
@@ -27,6 +28,19 @@ export type PublicScoreInsight = {
   watchOuts: Array<{ title: string; detail: string }>;
 };
 
+export type PublicLocalCue = {
+  title: string;
+  detail: string;
+  status: "available" | "limited";
+};
+
+export type PublicScoreFactor = {
+  label: string;
+  value: number;
+  weight: "Equal 1/6";
+  detail: string;
+};
+
 export type PublicScoreTier = "high" | "strong" | "medium" | "low";
 
 export const PUBLIC_SCORE_COLORS: Record<PublicScoreTier, string> = {
@@ -47,7 +61,7 @@ export function demeterScoreTier(value: number): PublicScoreTier {
 
 export function demeterScoreTierLabel(value: number): string {
   const tier = demeterScoreTier(value);
-  return tier === "high" ? "High score" : tier === "strong" ? "Strong score" : tier === "medium" ? "Mid-range score" : "Lower score";
+  return tier === "high" ? "Strong local fit" : tier === "strong" ? "Local-leaning fit" : tier === "medium" ? "Mixed fit" : "Visitor-leaning fit";
 }
 
 export function demeterScoreBand(value: number): PublicScoreInsight["band"] {
@@ -57,6 +71,86 @@ export function demeterScoreBand(value: number): PublicScoreInsight["band"] {
 
 export function scoreConfidenceLabel(value: number): PublicScoreInsight["confidence"] {
   return value >= 75 ? "High" : value >= 50 ? "Moderate" : "Limited";
+}
+
+export function publicFreshnessLabel(timestamp: number | string): string {
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "Date not available";
+  return `Last checked ${new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric" }).format(date)}`;
+}
+
+/** Plain-language cues for the checks a visitor can use before deciding where to eat. */
+export function publicLocalCues(place: DemeterRestaurant): PublicLocalCue[] {
+  return [
+    {
+      title: "Price signal",
+      detail: place.priceLevel == null ? "Price range is not listed." : `${"$".repeat(Math.max(1, Math.min(4, place.priceLevel)))} price range listed.`,
+      status: place.priceLevel == null ? "limited" : "available",
+    },
+    {
+      title: "Location context",
+      detail: place.neighborhood ? `Located in ${place.neighborhood}.` : "Neighborhood is not listed.",
+      status: place.neighborhood ? "available" : "limited",
+    },
+    {
+      title: "Listing basics",
+      detail: place.website ? "Address and an official website are listed." : "Address is listed; an official website was not available.",
+      status: place.address && place.website ? "available" : "limited",
+    },
+    {
+      title: "Evidence depth",
+      detail: place.scoreConfidence >= 75 ? "Several public details support this estimate." : place.scoreConfidence >= 50 ? "Some public details support this estimate." : "Fewer public details were available, so treat this as a rough guide.",
+      status: place.scoreConfidence >= 50 ? "available" : "limited",
+    },
+  ];
+}
+
+const SCORE_FACTOR_COPY: Record<(typeof LOCAL_FIT_KEYS)[number], { label: string; local: string; visitor: string }> = {
+  priceInflation: {
+    label: "Price context",
+    local: "Pricing clues lean more everyday than destination-oriented.",
+    visitor: "Pricing clues lean more destination-oriented than everyday.",
+  },
+  reviewLinguistics: {
+    label: "Local language",
+    local: "Public language leans toward regular neighborhood use.",
+    visitor: "Public language leans toward destination visits.",
+  },
+  crowdDensity: {
+    label: "Surrounding activity",
+    local: "The surrounding pattern reads as more everyday.",
+    visitor: "The surrounding pattern reads as busier and more visitor-driven.",
+  },
+  menuEngineering: {
+    label: "Menu character",
+    local: "Menu clues read as more focused and neighborhood-oriented.",
+    visitor: "Menu clues read as broader and more visitor-oriented.",
+  },
+  repeatLocalLoyalty: {
+    label: "Repeat-local clues",
+    local: "The available details lean toward regular local return visits.",
+    visitor: "The available details lean toward occasional destination visits.",
+  },
+  attractionProximity: {
+    label: "Nearby attractions",
+    local: "The setting is less shaped by nearby visitor attractions.",
+    visitor: "Nearby visitor attractions shape the setting more strongly.",
+  },
+};
+
+function scoreFactorDetail(value: number, copy: { local: string; visitor: string }): string {
+  return value >= 60 ? copy.local : value <= 40 ? copy.visitor : "The available clues sit between those two patterns.";
+}
+
+/** Public, non-operator explanation of the fixed score contract. */
+export function publicScoreBreakdown(place: DemeterRestaurant): PublicScoreFactor[] {
+  const { factors } = deriveLocalFit(place.signals as ScoreSignals);
+  return LOCAL_FIT_KEYS.map((key) => ({
+    label: SCORE_FACTOR_COPY[key].label,
+    value: factors[key],
+    weight: "Equal 1/6" as const,
+    detail: scoreFactorDetail(factors[key], SCORE_FACTOR_COPY[key]),
+  }));
 }
 
 /**
@@ -152,7 +246,7 @@ function publicCopy(value: string): string {
 }
 
 export function publicScoreInsight(place: DemeterRestaurant): PublicScoreInsight {
-  const value = scoreValue(place.localFactor);
+  const value = deriveLocalFit(place.signals as ScoreSignals).score;
   const band = demeterScoreBand(value);
   const heading = value >= 80
     ? "Strong neighborhood fit."

@@ -36,6 +36,11 @@ export function CityDirectory({ citySlug, restaurants, labels = {} }: { citySlug
         {neighborhoods.length > 1 && <label htmlFor="directory-neighborhood">{labels.neighborhood ?? "Neighborhood"}<select id="directory-neighborhood" aria-controls="city-directory-results" value={neighborhood} onChange={(event) => { setNeighborhood(event.target.value); setVisible(24); }}><option value="all">{labels.allNeighborhoods ?? "All neighborhoods"}</option>{neighborhoods.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>}
       </div>
       <div className="directory-summary" aria-atomic="true" aria-live="polite"><strong>{filtered.length}</strong> {labels.results ?? "restaurants"}</div>
+      <div className="directory-score-key" aria-label="Demeter Score key">
+        <span><i aria-hidden="true" />Local-leaning 70–100</span>
+        <span><i aria-hidden="true" />Mixed 40–69</span>
+        <span><i aria-hidden="true" />Visitor-leaning 0–39</span>
+      </div>
       <div className="city-list">
         <div id="city-directory-results" className="city-results" aria-busy={search !== deferredSearch}>
           {filtered.slice(0, visible).map((place) => (

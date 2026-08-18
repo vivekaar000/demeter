@@ -10,7 +10,7 @@ export function SiteFooter() {
     <footer className="site-footer" lang="en">
       <div className="footer-brand">
         <span>Demeter</span>
-        <small>A guide to neighborhood fit.</small>
+        <small>A guide to the local side of the city.</small>
       </div>
       <nav aria-label="Footer navigation">
         <Link href="/city/nashville/map">Explore Nashville</Link>
@@ -20,7 +20,7 @@ export function SiteFooter() {
       </nav>
       <div className="footer-note">
         <span>Nashville, Tennessee</span>
-        <small>Every Nashville restaurant in the guide has a score.</small>
+        <small>Every Nashville restaurant in the guide has the same six-clue score.</small>
       </div>
     </footer>
   );

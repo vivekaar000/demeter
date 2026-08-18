@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { deriveLocalFit } from "../lib/demeter/domain/score-reports.ts";
 import { getPublicCitySnapshot, getPublicRestaurant } from "../lib/demeter/public-catalog.ts";
-import { mapSnapshot, publicScoreInsight } from "../lib/demeter/public-view.ts";
+import { mapSnapshot, publicScoreBreakdown, publicScoreInsight } from "../lib/demeter/public-view.ts";
 
 const release = JSON.parse(readFileSync(new URL("../data/releases/nashville.json", import.meta.url), "utf8"));
 const baseline = JSON.parse(readFileSync(new URL("./fixtures/public-baseline.json", import.meta.url), "utf8"));
@@ -18,6 +19,7 @@ test("release contains complete current public catalog", async () => {
   assert.deepEqual(snapshot.restaurants.map((restaurant) => restaurant.slug).toSorted(), release.restaurants.map((restaurant) => restaurant.slug).toSorted());
   const baselineById = new Map(baseline.restaurants.map((restaurant) => [restaurant.id, restaurant]));
   assert.deepEqual(snapshot.restaurants.map(({ id, slug, localFactor, score, scoreConfidence }) => ({ id, slug, localFactor, score, scoreConfidence })).toSorted((left, right) => left.id.localeCompare(right.id)), [...baselineById.values()].toSorted((left, right) => left.id.localeCompare(right.id)));
+  for (const restaurant of snapshot.restaurants) assert.equal(restaurant.localFactor, deriveLocalFit(restaurant.signals).score);
 });
 
 test("public release reads never call providers or databases", async () => {
@@ -43,6 +45,8 @@ test("public DTO allowlist excludes operator and provenance fields", async () =>
   assert.equal("sourceCoverage" in map.restaurants[0], false);
   assert.equal("analysisRunId" in map.restaurants[0], false);
   assert.equal("generatorLabel" in detail, false);
+  assert.equal(publicScoreBreakdown(snapshot.restaurants[0]).length, 6);
+  assert.ok(publicScoreBreakdown(snapshot.restaurants[0]).every((factor) => factor.weight === "Equal 1/6"));
 });
 
 test("public insight copy excludes publisher and processing vocabulary", async () => {

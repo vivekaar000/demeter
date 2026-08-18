@@ -366,7 +366,7 @@ export function GlobalMap({ initialSnapshot, tileUrlLight, tileUrlDark, attribut
         <div className="field-intro">
           <p className="field-kicker">Restaurant guide</p>
           <h1 id="map-title">{initialSnapshot.city.name}</h1>
-          <p>Explore {formattedCatalogCount} restaurants, each with a Demeter Score for audience fit.</p>
+          <p>Explore {formattedCatalogCount} restaurants, each with a Demeter Score for local-vs-visitor fit.</p>
         </div>
 
         <div className="field-search" role="search">
@@ -471,7 +471,7 @@ function ScoreLegend() {
     <div className="map-score-legend" aria-label="Demeter Score ranges">
       <strong>Demeter Score</strong>
       <div><span><i data-range="high" />90-100</span><span><i data-range="strong" />75-89</span><span><i data-range="medium" />50-74</span><span><i data-range="low" />0-49</span></div>
-      <small>Higher scores mean stronger evidence of repeat, everyday local use.</small>
+      <small>Higher scores mean the available clues lean more toward repeat local life. The score is not a food rating.</small>
     </div>
   );
 }

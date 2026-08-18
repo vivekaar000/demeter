@@ -12,6 +12,6 @@ test("maps Demeter Scores to distinct, accessible presentation tiers", () => {
   assert.equal(demeterScoreTier(49), "low");
   assert.equal(demeterScoreTier(0), "low");
   assert.equal(new Set(Object.values(PUBLIC_SCORE_COLORS)).size, 4);
-  assert.equal(demeterScoreTierLabel(93), "High score");
-  assert.equal(demeterScoreTierLabel(19), "Lower score");
+  assert.equal(demeterScoreTierLabel(93), "Strong local fit");
+  assert.equal(demeterScoreTierLabel(19), "Visitor-leaning fit");
 });

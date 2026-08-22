@@ -126,8 +126,15 @@ export function GlobalMap({ bootstrap, tileUrlLight, tileUrlDark, attribution }:
         setListTotal(data.pagination.totalItems);
         setVisibleCount(40);
       })()];
-      if (bounds && mapReady) requests.push((async () => {
-        const response = await fetch(mapQueryUrl(`/api/cities/${bootstrap.city.slug}/map`, nextFilters, bounds!, zoom), { signal: abortRef.current?.signal });
+      requests.push((async () => {
+        let viewportBounds = bounds;
+        let viewportZoom = zoom;
+        if (!viewportBounds) {
+          const center = bootstrap.city;
+          viewportBounds = [center.centerLng - 0.5, center.centerLat - 0.35, center.centerLng + 0.5, center.centerLat + 0.35];
+          viewportZoom = 11;
+        }
+        const response = await fetch(mapQueryUrl(`/api/cities/${bootstrap.city.slug}/map`, nextFilters, viewportBounds, viewportZoom), { signal: abortRef.current?.signal });
         if (!response.ok) throw new Error("map failed");
         const data = await response.json();
         if (sequence !== requestSequenceRef.current) return;
@@ -141,7 +148,7 @@ export function GlobalMap({ bootstrap, tileUrlLight, tileUrlDark, attribution }:
     } finally {
       if (sequence === requestSequenceRef.current) setUpdating(false);
     }
-  }, [bootstrap.city.slug, mapReady, selectedSlug]);
+  }, [bootstrap.city, selectedSlug]);
 
   useEffect(() => {
     const sync = () => {

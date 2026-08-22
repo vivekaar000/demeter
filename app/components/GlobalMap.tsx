@@ -186,6 +186,9 @@ export function GlobalMap({ bootstrap, tileUrlLight, tileUrlDark, attribution }:
     }
     void renderFeatures();
     return () => { active = false; };
+    // selectRestaurant and setHovered are stable enough for marker lifecycle and
+    // intentionally omitted to avoid re-rendering every feature on state changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [features, mapReady, restaurantsBySlug]);
 
   useEffect(() => {

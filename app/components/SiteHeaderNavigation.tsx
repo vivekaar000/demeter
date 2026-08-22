@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./ThemeToggle";
+import demeterLogo from "@/app/brand/demeter-logo-v2.png";
 
 const navigation = [
   ["Directory", "/city/nashville"],
@@ -26,15 +27,17 @@ function isCurrentPage(pathname: string, href: string): boolean {
 
 export function SiteHeaderNavigation() {
   const pathname = usePathname();
-  const locale = pathname.match(/^\/(es|fr|it)(?:\/|$)/)?.[1] ?? "en";
   const [mobileNavigationOpen, setMobileNavigationOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
-
-  function closeMobileNavigation() {
+  function closeMobileNavigation(focusMenu = false) {
     setMobileNavigationOpen(false);
+    if (focusMenu) menuButtonRef.current?.focus();
+  }
+
+  function handleMobileKeydown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== "Escape") return;
+    closeMobileNavigation(true);
   }
 
   function focusMainContent(event: MouseEvent<HTMLAnchorElement>) {
@@ -53,17 +56,17 @@ export function SiteHeaderNavigation() {
       <a className="skip-link" href="#main-content" onClick={focusMainContent}>Skip to main content</a>
       <header className="site-header" lang="en">
         <Link className="brand" href="/" aria-label="Demeter home" aria-current={pathname === "/" ? "page" : undefined}>
-          <Image className="brand-logo" src="/assets/demeter-logo-v2.png" width="256" height="256" alt="" priority unoptimized />
+          <Image className="brand-logo" src={demeterLogo} width="256" height="256" alt="" priority unoptimized />
           <span>Demeter</span>
         </Link>
         <div className="header-actions">
           <nav className="desktop-nav" aria-label="Primary navigation">
             {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined}>{label}</Link>)}
           </nav>
-          <div className="mobile-nav">
-            <button className="mobile-nav-trigger" type="button" aria-controls="mobile-navigation" aria-expanded={mobileNavigationOpen} onClick={() => setMobileNavigationOpen((open) => !open)}>Menu</button>
-            <nav id="mobile-navigation" data-open={mobileNavigationOpen} aria-label="Mobile navigation">
-              {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined} onClick={closeMobileNavigation}>{label}</Link>)}
+          <div className="mobile-nav" onKeyDown={handleMobileKeydown}>
+            <button ref={menuButtonRef} className="mobile-nav-trigger" type="button" aria-controls="mobile-navigation" aria-expanded={mobileNavigationOpen} onClick={() => setMobileNavigationOpen((open) => !open)}>Menu</button>
+            <nav id="mobile-navigation" data-open={mobileNavigationOpen} aria-label="Mobile navigation" hidden={!mobileNavigationOpen}>
+              {navigation.map(([label, href]) => <Link key={href} href={href} aria-current={isCurrentPage(pathname, href) ? "page" : undefined} onClick={() => closeMobileNavigation()}>{label}</Link>)}
             </nav>
           </div>
           <ThemeToggle />

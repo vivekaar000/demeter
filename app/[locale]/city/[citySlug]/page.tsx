@@ -5,7 +5,7 @@ import { CityDirectory } from "@/app/components/CityDirectory";
 import { SiteFooter, SiteHeader } from "@/app/components/SiteChrome";
 import { getPublishedCity } from "@/lib/demeter/catalog";
 import { getPublicCitySnapshot } from "@/lib/demeter/public-catalog";
-import { directoryRestaurants } from "@/lib/demeter/public-view";
+import { directoryPage, normalizeDirectoryQuery } from "@/lib/demeter/discovery";
 
 const copy = {
   es: { eyebrow: "Directorio de restaurantes", title: "Explora restaurantes en", map: "Abrir el mapa", intro: "Explora restaurantes por nombre, cocina, barrio y dirección.", directory: "Directorio de restaurantes", search: "Buscar restaurantes", searchPlaceholder: "Nombre, cocina, barrio o dirección", neighborhood: "Barrio", allNeighborhoods: "Todos los barrios", results: "restaurantes", empty: "Ningún restaurante coincide con estos filtros.", more: "Mostrar más restaurantes" },
@@ -38,12 +38,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export default async function LocalizedCityPage({ params }: { params: Promise<{ locale: string; citySlug: string }> }) {
+export default async function LocalizedCityPage({ params, searchParams }: { params: Promise<{ locale: string; citySlug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const { locale, citySlug } = await params;
   const words = copy[locale as keyof typeof copy];
   if (!words || !getPublishedCity(citySlug)) notFound();
   const snapshot = await getPublicCitySnapshot(citySlug);
   if (!snapshot) notFound();
+  const queryInput = await searchParams;
+  const normalizedParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryInput ?? {})) if (typeof value === "string" && value) normalizedParams.set(key, value);
+  const pageData = directoryPage(snapshot.restaurants, normalizeDirectoryQuery(normalizedParams));
   return (
     <>
       <SiteHeader />
@@ -54,7 +58,7 @@ export default async function LocalizedCityPage({ params }: { params: Promise<{ 
           <h1>{words.title} <em>{snapshot.city.name}.</em></h1>
           <div className="city-hero-meta"><p>{words.intro}</p><Link href={`/city/${snapshot.city.slug}/map`}>{words.map}</Link></div>
         </section>
-        <CityDirectory citySlug={snapshot.city.slug} restaurants={directoryRestaurants(snapshot.restaurants)} labels={words} />
+        <CityDirectory citySlug={snapshot.city.slug} restaurants={pageData.items} facets={pageData.facets} query={pageData.query} pagination={pageData.pagination} labels={words} />
       </main>
       <SiteFooter />
     </>

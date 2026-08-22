@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CorrectionForm } from "@/app/components/CorrectionForm";
 import { SiteFooter, SiteHeader } from "@/app/components/SiteChrome";
+import { safeInternalPath } from "@/lib/demeter/site";
 
 export const metadata: Metadata = {
   title: "Report a listing issue",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default async function ReportPage({ searchParams }: { searchParams: Promise<{ restaurant?: string; city?: string; returnTo?: string }> }) {
   const params = await searchParams;
-  const returnTo = params.returnTo?.startsWith("/") ? params.returnTo : "/city/nashville";
+  const returnTo = safeInternalPath(params.returnTo);
   return (
     <>
       <SiteHeader />

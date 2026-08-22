@@ -1,6 +1,22 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { SITE_ORIGIN } from "@/lib/demeter/site";
 import "./globals.css";
+import demeterLogoIcon from "@/app/brand/demeter-logo-v2.png";
+
+const demeterDisplay = localFont({
+  src: "./fonts/demeter-display.woff2",
+  variable: "--font-demeter-display",
+  display: "swap",
+  fallback: ["Georgia", "serif"],
+});
+
+const demeterMono = localFont({
+  src: "./fonts/demeter-mono.woff2",
+  variable: "--font-demeter-mono",
+  display: "swap",
+  fallback: ["SFMono-Regular", "Consolas", "monospace"],
+});
 
 const themeBootstrapScript = `(() => {
   try {
@@ -25,8 +41,8 @@ export const metadata: Metadata = {
     "A restaurant guide for finding places rooted in repeat, everyday local life, with a clear Demeter Score for local-vs-visitor fit.",
   applicationName: "Demeter",
   icons: {
-    icon: "/assets/demeter-logo-v2.png",
-    shortcut: "/assets/demeter-logo-v2.png",
+    icon: demeterLogoIcon.src,
+    shortcut: demeterLogoIcon.src,
   },
   openGraph: {
     title: "Demeter",
@@ -45,7 +61,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" data-theme="light" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" data-theme="light" suppressHydrationWarning className={`${demeterDisplay.variable} ${demeterMono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>

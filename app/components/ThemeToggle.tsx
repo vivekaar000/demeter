@@ -31,24 +31,22 @@ function applyTheme(theme: Theme) {
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => "light");
-  const nextTheme = theme === "dark" ? "light" : "dark";
-  const nextThemeLabel = nextTheme === "light" ? "light mode" : "dark mode";
 
   function handleToggle() {
-    applyTheme(nextTheme);
+    applyTheme(theme === "dark" ? "light" : "dark");
   }
 
   return (
     <button
       className="theme-toggle"
       type="button"
-      aria-label={`Switch to ${nextThemeLabel}`}
-      aria-pressed={theme === "light"}
-      title={`Switch to ${nextThemeLabel}`}
+      role="switch"
+      aria-label="Dark mode"
+      aria-checked={theme === "dark"}
       onClick={handleToggle}
     >
       <span className={`theme-toggle-mark theme-toggle-mark--${theme}`} aria-hidden="true" />
-      <span className="theme-toggle-label">{nextTheme === "light" ? "Light" : "Dark"}</span>
+      <span className="theme-toggle-label">Dark</span>
     </button>
   );
 }

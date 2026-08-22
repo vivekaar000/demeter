@@ -5,7 +5,8 @@ import { CityDirectory } from "@/app/components/CityDirectory";
 import { SiteFooter, SiteHeader } from "@/app/components/SiteChrome";
 import { getPublishedCity } from "@/lib/demeter/catalog";
 import { getPublicCitySnapshot } from "@/lib/demeter/public-catalog";
-import { directoryRestaurants } from "@/lib/demeter/public-view";
+import { directoryPage, normalizeDirectoryQuery } from "@/lib/demeter/discovery";
+import { neighborhoodCatalog } from "@/lib/demeter/neighborhood";
 import { absoluteSiteUrl } from "@/lib/demeter/site";
 
 export const revalidate = 3600;
@@ -14,10 +15,15 @@ export function generateStaticParams() {
   return [{ citySlug: "nashville" }];
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ citySlug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: { params: Promise<{ citySlug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const { citySlug } = await params;
+  const queryInput = await searchParams;
   const city = getPublishedCity(citySlug);
   if (!city) notFound();
+  const isFiltered = Object.keys(queryInput ?? {}).some((key) => key !== "page");
+  if (isFiltered) {
+    return { title: `${city.name} restaurant directory`, robots: { index: false, follow: true }, alternates: { canonical: `/city/${city.slug}` } };
+  }
   return {
     title: `${city.name} restaurant directory`,
     description: `Explore restaurants in ${city.name} by name, cuisine, neighborhood, and address, with a clear Demeter Score for local-vs-visitor fit.`,
@@ -25,31 +31,44 @@ export async function generateMetadata({ params }: { params: Promise<{ citySlug:
   };
 }
 
-export default async function CityPage({ params }: { params: Promise<{ citySlug: string }> }) {
+export default async function CityPage({ params, searchParams }: { params: Promise<{ citySlug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
   const { citySlug } = await params;
   const snapshot = await getPublicCitySnapshot(citySlug);
   if (!snapshot) notFound();
+  const queryInput = await searchParams;
+  const normalizedParams = new URLSearchParams();
+  for (const [key, value] of Object.entries(queryInput ?? {})) {
+    if (typeof value === "string" && value) normalizedParams.set(key, value);
+  }
+  const pageData = directoryPage(snapshot.restaurants, normalizeDirectoryQuery(normalizedParams));
+  const isFiltered = Object.keys(queryInput ?? {}).some((key) => key !== "page");
+  const neighborhoods = neighborhoodCatalog(snapshot.restaurants);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: `${snapshot.city.name} restaurant directory`,
-    numberOfItems: snapshot.restaurants.length,
-    itemListElement: snapshot.restaurants.map((place, index) => ({ "@type": "ListItem", position: index + 1, url: absoluteSiteUrl(`/city/${snapshot.city.slug}/${place.slug}`), name: place.name })),
+    numberOfItems: pageData.pagination.totalItems,
+    itemListElement: pageData.items.map((place, index) => ({ "@type": "ListItem", position: (pageData.pagination.page - 1) * 24 + index + 1, url: absoluteSiteUrl(`/city/${snapshot.city.slug}/${place.slug}`), name: place.name })),
   };
   return (
     <>
       <SiteHeader />
-      <main id="main-content" tabIndex={-1}>
-        <section className="city-hero sun-page-hero">
+      <main id="main-content" tabIndex={-1} data-noindex={isFiltered ? "true" : undefined}>
+        <section className="city-hero sun-page-hero compact-city-hero">
         <div className="page-sun" aria-hidden="true" />
         <p className="eyebrow">Restaurant directory</p>
         <h1>Explore <em>{snapshot.city.name}.</em></h1>
         <div className="city-hero-meta">
-        <p>{snapshot.restaurants.length.toLocaleString("en-US")} restaurants to browse by cuisine, neighborhood, address, and neighborhood fit. Compare the score with price and listing details before you commit to a meal.</p>
+        <p>{snapshot.restaurants.length.toLocaleString("en-US")} restaurants to browse by cuisine, neighborhood, address, and audience fit. Compare each score with evidence strength and available listing details.</p>
           <Link href={`/city/${snapshot.city.slug}/map`}>Open the map</Link>
         </div>
         </section>
-        <CityDirectory citySlug={snapshot.city.slug} restaurants={directoryRestaurants(snapshot.restaurants)} />
+        <CityDirectory citySlug={snapshot.city.slug} restaurants={pageData.items} facets={pageData.facets} query={pageData.query} pagination={pageData.pagination} />
+        <section className="city-seo-note" aria-labelledby="neighborhood-title">
+          <p className="eyebrow">Neighborhoods</p>
+          <h2 id="neighborhood-title">Browse by area.</h2>
+          <ul>{neighborhoods.map((entry) => <li key={entry.slug}><Link href={`/city/${snapshot.city.slug}/neighborhood/${entry.slug}`}>{entry.name} · {entry.count}</Link></li>)}</ul>
+        </section>
         <section className="city-seo-note">
         <p className="eyebrow">About the score</p>
         <h2>One rubric. Every restaurant.</h2>

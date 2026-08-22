@@ -3,10 +3,15 @@ import type { CitySnapshot, DemeterCity, DemeterRestaurant } from "./types";
 
 export type DirectoryRestaurant = Pick<DemeterRestaurant, "address" | "cuisine" | "id" | "name" | "neighborhood" | "priceLevel" | "slug"> & {
   demeterScore: number;
+  evidenceLevel: PublicEvidenceLevel;
+  lastAnalyzedAt: number;
+  scoreBand: PublicScoreBand;
 };
 
 export type MapRestaurant = Pick<DemeterRestaurant, "address" | "citySlug" | "cuisine" | "id" | "latitude" | "longitude" | "name" | "neighborhood" | "priceLevel" | "slug" | "website"> & {
   demeterScore: number;
+  evidenceLevel: PublicEvidenceLevel;
+  scoreBand: PublicScoreBand;
 };
 
 type MapCity = Pick<DemeterCity, "centerLat" | "centerLng" | "country" | "countryCode" | "name" | "restaurantCount" | "slug">;
@@ -20,8 +25,8 @@ export type MapSnapshot = {
 
 export type PublicScoreInsight = {
   value: number;
-  band: "local" | "mixed" | "visitor";
-  confidence: "High" | "Moderate" | "Limited";
+  band: PublicScoreBand;
+  evidenceLevel: PublicEvidenceLevel;
   heading: string;
   summary: string;
   goodSigns: Array<{ title: string; detail: string }>;
@@ -41,27 +46,43 @@ export type PublicScoreFactor = {
   detail: string;
 };
 
-export type PublicScoreTier = "high" | "strong" | "medium" | "low";
+export type PublicScoreBand = "local" | "mixed" | "visitor";
 
-export const PUBLIC_SCORE_COLORS: Record<PublicScoreTier, string> = {
-  high: "#17613c",
-  strong: "#2f6572",
-  medium: "#805b15",
-  low: "#b72f16",
+export type PublicEvidenceLevel = "high" | "moderate" | "limited";
+
+export type PriceFilter = "all" | "1" | "2" | "3-plus" | "unlisted";
+
+export type DirectoryRestaurantResult = DirectoryRestaurant & {
+  citySlug: string;
+  slug: string;
+};
+
+export const PUBLIC_SCORE_BANDS = [
+  { value: "local", label: "Local-leaning fit", min: 70, max: 100 },
+  { value: "mixed", label: "Mixed fit", min: 40, max: 69 },
+  { value: "visitor", label: "Visitor-leaning fit", min: 0, max: 39 },
+] as const satisfies ReadonlyArray<{ value: PublicScoreBand; label: string; min: number; max: number }>;
+
+export const PUBLIC_EVIDENCE_LEVELS = [
+  { value: "high", label: "High evidence", min: 75, max: 100 },
+  { value: "moderate", label: "Moderate evidence", min: 50, max: 74 },
+  { value: "limited", label: "Limited evidence", min: 0, max: 49 },
+] as const satisfies ReadonlyArray<{ value: PublicEvidenceLevel; label: string; min: number; max: number }>;
+
+export const PUBLIC_SCORE_COLORS: Record<PublicScoreBand, string> = {
+  local: "#17613c",
+  mixed: "#805b15",
+  visitor: "#b72f16",
+};
+
+export const PUBLIC_DARK_SCORE_COLORS: Record<PublicScoreBand, string> = {
+  local: "#70d89e",
+  mixed: "#edbd67",
+  visitor: "#ff8067",
 };
 
 function scoreValue(value: number): number {
   return Math.round(Math.max(0, Math.min(100, value)));
-}
-
-export function demeterScoreTier(value: number): PublicScoreTier {
-  const score = scoreValue(value);
-  return score >= 90 ? "high" : score >= 75 ? "strong" : score >= 50 ? "medium" : "low";
-}
-
-export function demeterScoreTierLabel(value: number): string {
-  const tier = demeterScoreTier(value);
-  return tier === "high" ? "Strong local fit" : tier === "strong" ? "Local-leaning fit" : tier === "medium" ? "Mixed fit" : "Visitor-leaning fit";
 }
 
 export function demeterScoreBand(value: number): PublicScoreInsight["band"] {
@@ -69,8 +90,12 @@ export function demeterScoreBand(value: number): PublicScoreInsight["band"] {
   return score >= 70 ? "local" : score >= 40 ? "mixed" : "visitor";
 }
 
-export function scoreConfidenceLabel(value: number): PublicScoreInsight["confidence"] {
-  return value >= 75 ? "High" : value >= 50 ? "Moderate" : "Limited";
+export function demeterScoreBandLabel(value: PublicScoreBand): string {
+  return PUBLIC_SCORE_BANDS.find((band) => band.value === value)?.label ?? "Mixed fit";
+}
+
+export function scoreEvidenceLevel(value: number): PublicEvidenceLevel {
+  return value >= 75 ? "high" : value >= 50 ? "moderate" : "limited";
 }
 
 export function publicFreshnessLabel(timestamp: number | string): string {
@@ -258,7 +283,7 @@ export function publicScoreInsight(place: DemeterRestaurant): PublicScoreInsight
   return {
     value,
     band,
-    confidence: scoreConfidenceLabel(place.scoreConfidence),
+    evidenceLevel: scoreEvidenceLevel(place.scoreConfidence),
     heading,
     summary: publicCopy(place.analysisSummary || `${place.name} has a Demeter Score based on the restaurant details we could confirm.`),
     goodSigns: (place.analysisGoodSigns ?? []).map(({ title, detail }) => ({ title: publicCopy(title), detail: publicCopy(detail) })).slice(0, 2),
@@ -290,15 +315,18 @@ export function publicCuisineLabel(value: string): string {
 }
 
 export function directoryRestaurants(restaurants: DemeterRestaurant[]): DirectoryRestaurant[] {
-  return restaurants.map(({ address, cuisine, id, localFactor, name, neighborhood, priceLevel, slug }) => ({
+  return restaurants.map(({ address, cuisine, id, lastAnalyzedAt, localFactor, name, neighborhood, priceLevel, scoreConfidence, slug }) => ({
     address,
     cuisine: publicCuisineLabel(cuisine),
     demeterScore: scoreValue(localFactor),
+    evidenceLevel: scoreEvidenceLevel(scoreConfidence),
     id,
+    lastAnalyzedAt,
     name,
     neighborhood,
     priceLevel,
     slug,
+    scoreBand: demeterScoreBand(localFactor),
   }));
 }
 
@@ -320,6 +348,7 @@ export function mapSnapshot(snapshot: CitySnapshot): MapSnapshot {
       citySlug: restaurant.citySlug,
       cuisine: publicCuisineLabel(restaurant.cuisine),
       demeterScore: scoreValue(restaurant.localFactor),
+      evidenceLevel: scoreEvidenceLevel(restaurant.scoreConfidence),
       id: restaurant.id,
       latitude: restaurant.latitude,
       longitude: restaurant.longitude,
@@ -327,6 +356,7 @@ export function mapSnapshot(snapshot: CitySnapshot): MapSnapshot {
       neighborhood: restaurant.neighborhood,
       priceLevel: restaurant.priceLevel,
       slug: restaurant.slug,
+      scoreBand: demeterScoreBand(restaurant.localFactor),
       website: publicWebsiteUrl(restaurant.website),
     })),
   };

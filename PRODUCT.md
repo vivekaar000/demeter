@@ -10,7 +10,7 @@ Demeter serves diners choosing where to go in Nashville. Visitors use it to find
 
 ## Product Purpose
 
-Demeter makes a restaurant's likely audience fit legible. A controlled preparation step evaluates restaurant-owned websites when available and combines that judgment with structured cuisine, price, location, menu, density, and attraction context. Every restaurant receives a precomputed Demeter Score from 0 to 100, plus evidence confidence and plain-language context. Success means a person can find a promising Nashville restaurant, understand what the score means, and act without decoding technical terminology.
+Demeter makes a restaurant's likely audience fit legible. A controlled preparation step evaluates restaurant-owned websites when available and combines that judgment with structured cuisine, price, location, menu, density, and attraction context. Every restaurant receives a precomputed Demeter Score from 0 to 100, plus evidence confidence and plain-language context. The score estimates audience fit only; it does not measure food quality, local ownership, value, or authenticity. Success means a person can find a promising Nashville restaurant, understand what the score means, and act without decoding technical terminology.
 
 ## Brand Personality
 

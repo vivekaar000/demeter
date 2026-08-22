@@ -4,8 +4,10 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { SiteFooter, SiteHeader } from "@/app/components/SiteChrome";
 import { getPublicRestaurant } from "@/lib/demeter/public-catalog";
-import { demeterScoreTier, demeterScoreTierLabel, publicCuisineLabel, publicFreshnessLabel, publicLocalCues, publicScoreBreakdown, publicScoreInsight, publicWebsiteUrl } from "@/lib/demeter/public-view";
+import { demeterScoreBandLabel, publicCuisineLabel, publicFreshnessLabel, publicLocalCues, publicScoreBreakdown, publicScoreInsight, publicWebsiteUrl } from "@/lib/demeter/public-view";
 import { absoluteSiteUrl } from "@/lib/demeter/site";
+import { ShortlistButton } from "@/app/components/ShortlistButton";
+import { ShortlistTray } from "@/app/components/ShortlistTray";
 
 export const revalidate = 3600;
 
@@ -58,12 +60,21 @@ export default async function RestaurantPage({ params }: { params: Promise<{ cit
             <h1>{place.name}</h1>
             <p>{cuisine} · {place.neighborhood}<br />{place.address}</p>
           </div>
-          <div className="restaurant-score" data-band={insight.band} data-score-tier={demeterScoreTier(insight.value)} aria-label={`Demeter Score ${insight.value} out of 100, ${demeterScoreTierLabel(insight.value)}, ${insight.confidence.toLocaleLowerCase()} confidence`}>
+          <div className="restaurant-score" data-band={insight.band} data-score-band={insight.band} aria-label={`Demeter Score ${insight.value} out of 100, ${demeterScoreBandLabel(insight.band)}, ${insight.evidenceLevel} evidence`}>
             <span>Demeter Score</span>
             <strong>{insight.value}</strong>
-            <small>{insight.confidence} confidence<br />Audience fit estimate</small>
+            <small>{insight.evidenceLevel} evidence<br />{demeterScoreBandLabel(insight.band)} · Audience fit estimate</small>
           </div>
         </header>
+
+        <section className="restaurant-actions" aria-label="Restaurant actions">
+          <a className="primary-link" href={directions} rel="noopener noreferrer" target="_blank">Get directions<span className="sr-only"> opens in a new tab</span></a>
+          {website ? <a className="text-link" href={website} rel="noopener noreferrer" target="_blank">Official website<span className="sr-only"> opens in a new tab</span></a> : <p className="detail-muted">Official website not listed</p>}
+          <p>{place.priceLevel == null ? "Price not listed" : "$".repeat(Math.max(1, Math.min(4, place.priceLevel)))}</p>
+          <small>{publicFreshnessLabel(place.lastAnalyzedAt)}</small>
+          <div><Link href={issue}>Report issue</Link><Link href={`/city/${snapshot.city.slug}/map?place=${encodeURIComponent(place.slug)}`}>Return to map</Link></div>
+          <ShortlistButton citySlug={snapshot.city.slug} restaurantSlug={place.slug} />
+        </section>
 
         <section className="score-explanation" aria-labelledby="score-explanation-title">
           <p className="eyebrow">What the score means</p>
@@ -71,16 +82,19 @@ export default async function RestaurantPage({ params }: { params: Promise<{ cit
           <p>{insight.summary} The score is deterministic: the same published restaurant details are run through the same rubric each time. It estimates audience fit, not food quality, hospitality, or whether a restaurant is “good.”</p>
         </section>
 
-        <section className="score-method" aria-labelledby="score-method-title">
-          <header>
-            <div><p className="eyebrow">The score, made clear</p><h2 id="score-method-title">Six equal clues.</h2></div>
-            <p>Each clue is read from 0 to 100 for local fit. Demeter averages them equally, so no single clue can decide the result.</p>
-          </header>
-          <div className="score-method-grid">
-            {scoreBreakdown.map((factor) => <article key={factor.label}><div><h3>{factor.label}</h3><span>{factor.weight}</span></div><strong>{factor.value}</strong><p>{factor.detail}</p></article>)}
-          </div>
-          <p className="score-formula"><strong>Demeter Score</strong> = round((Price context + Local language + Surrounding activity + Menu character + Repeat-local clues + Nearby attractions) ÷ 6). Higher scores mean the public details lean more toward repeat local life; they do not rate food quality.</p>
-        </section>
+        <details className="score-method-details">
+          <summary>How this score was calculated</summary>
+          <section aria-labelledby="score-method-title">
+            <header>
+              <div><p className="eyebrow">The score, made clear</p><h2 id="score-method-title">Six equal clues.</h2></div>
+              <p>Each clue is read from 0 to 100 for local fit. Demeter averages them equally, so no single clue can decide the result. See <Link href="/about">the full method</Link>.</p>
+            </header>
+            <div className="score-method-grid">
+              {scoreBreakdown.map((factor) => <article key={factor.label}><div><h3>{factor.label}</h3><span>{factor.weight}</span></div><strong>{factor.value}</strong><p>{factor.detail}</p></article>)}
+            </div>
+            <p className="score-formula"><strong>Demeter Score</strong> = round((Price context + Local language + Surrounding activity + Menu character + Repeat-local clues + Nearby attractions) ÷ 6). Higher scores mean the published details lean more toward repeat local life; they do not rate food quality or ownership.</p>
+          </section>
+        </details>
 
         <section className="local-cues-section" aria-labelledby="local-cues-title">
           <header>
@@ -114,12 +128,13 @@ export default async function RestaurantPage({ params }: { params: Promise<{ cit
 
         <section className="evidence-grid" aria-label="Restaurant details">
           <div><p className="eyebrow">Restaurant details</p><p>{cuisine}</p><p>{place.neighborhood}</p>{place.priceLevel != null && <p>{"$".repeat(Math.max(1, Math.min(4, place.priceLevel)))}</p>}</div>
-          <div><p className="eyebrow">Visit</p><a href={directions} rel="noreferrer" target="_blank">Get directions</a>{website ? <a href={website} rel="noreferrer" target="_blank">Visit official website</a> : <p className="detail-muted">Official website not listed</p>}</div>
+          <div><p className="eyebrow">Visit</p><a href={directions} rel="noopener noreferrer" target="_blank">Get directions<span className="sr-only"> opens in a new tab</span></a>{website ? <a href={website} rel="noopener noreferrer" target="_blank">Visit official website<span className="sr-only"> opens in a new tab</span></a> : <p className="detail-muted">Official website not listed</p>}</div>
           <div><p className="eyebrow">Keep it accurate</p><p>Seen something that needs correcting?</p><Link href={issue}>Report a listing issue</Link><Link href={`/city/${snapshot.city.slug}/map?place=${encodeURIComponent(place.slug)}`}>Return to the map</Link></div>
         </section>
         </article>
       </main>
       <SiteFooter />
+      <ShortlistTray />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
     </>
   );

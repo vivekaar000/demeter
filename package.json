@@ -20,7 +20,8 @@
     "scores:validate": "tsx tools/scores/cli.ts validate",
     "scores:review": "tsx tools/scores/cli.ts review",
     "scores:promote": "tsx tools/scores/cli.ts promote",
-    "scores:validate-release": "tsx tools/scores/cli.ts validate-release"
+    "scores:validate-release": "tsx tools/scores/cli.ts validate-release",
+    "scores:audit-release": "tsx tools/scores/audit-release.ts"
   },
   "dependencies": {
     "leaflet": "1.9.4",

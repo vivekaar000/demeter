@@ -11,8 +11,8 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <div className="page-sun" aria-hidden="true" />
         <p className="eyebrow">Page error</p>
         <h1>Demeter could not load this page.</h1>
-        <p>Your account and saved data were not changed. Try the page again.</p>
-        <button className="primary-link" type="button" onClick={reset}>Try again <span aria-hidden="true">↗</span></button>
+        <p>No changes were made. Try again.</p>
+        <button className="primary-link" type="button" onClick={reset}>Try again</button>
         </section>
       </main>
       <SiteFooter />

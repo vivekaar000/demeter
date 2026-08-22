@@ -182,7 +182,7 @@ The sun is a CSS circle with subtle paper grain and a faint orbital rule. It mov
 
 ### Demeter Score
 
-Every published listing has a score from 0 to 100. Higher scores indicate stronger evidence of repeat, everyday local use. Map and directory rows show the exact score for comparison. Restaurant detail pages pair it with qualitative confidence, a one-sentence interpretation, and evidence themes when available. The interface always states that the score estimates audience fit and does not rate food quality.
+Every published listing has a score from 0 to 100 classified into three canonical bands: Local-leaning fit at 70–100, Mixed fit at 40–69, and Visitor-leaning fit at 0–39. Evidence is separate and labeled High evidence (75–100), Moderate evidence (50–74), or Limited evidence (0–49). Map and directory rows show the exact score, score band, and evidence level for comparison. Restaurant detail pages pair them with a one-sentence interpretation and evidence themes when available. The interface always states that the score estimates audience fit; it does not measure food quality, local ownership, value, or authenticity.
 
 ## 6. Do's and Don'ts
 

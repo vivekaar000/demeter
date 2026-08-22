@@ -117,7 +117,7 @@ export function CityDirectory({ citySlug, restaurants, facets, query, pagination
           {restaurants.map((place) => (
             <Link key={place.id} href={`/city/${citySlug}/${place.slug}`} className="city-row" aria-label={`${place.name}, ${place.cuisine}, ${place.neighborhood}, Demeter Score ${place.demeterScore} points`}>
               <span><strong>{place.name}</strong><small>{place.cuisine} · {place.neighborhood}</small><em>{place.address}</em></span>
-              <span className="city-local-factor" data-score-band={place.scoreBand} aria-label={`Demeter Score ${place.demeterScore} points, ${demeterScoreBandLabel(place.scoreBand)}, ${place.evidenceLevel} evidence`}>{place.demeterScore}<small>{demeterScoreBandLabel(place.scoreBand)} · {place.evidenceLevel} evidence</small></span>
+              <span className="city-local-factor" data-score-band={place.scoreBand} aria-label={`Demeter Score ${place.demeterScore} points, ${demeterScoreBandLabel(place.scoreBand)}, ${place.evidenceLevel} evidence`}>{place.demeterScore}</span>
             </Link>
           ))}
           {!restaurants.length && <p className="directory-empty">{labels.empty ?? "No restaurants match those filters."}<Link className="text-link" href={pathname}>{labels.clearFilters ?? "Clear filters"}</Link></p>}
